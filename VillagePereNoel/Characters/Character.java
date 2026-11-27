@@ -5,10 +5,10 @@ import VillagePereNoel.Batiments.Batiment;
 
 public abstract class Character {
 
-    protected enum Genre {Femme, Homme};
+    protected enum Gender {Female, Male};
 
     private String name ;
-    private Genre gender ;
+    private Gender gender ;
     private int age ;
     private int tirednessStatus ;
     private boolean isResting ;
@@ -16,7 +16,7 @@ public abstract class Character {
     private int xmasMagicStatus ;
     private Batiment position ;
 
-    public Character (String name, Genre gender, int age){
+    public Character (String name, Gender gender, int age){
 
         this.name = name ;
         this.gender = gender ;
@@ -27,7 +27,7 @@ public abstract class Character {
         this.xmasMagicStatus = 100 ; 
 
     } ;
-    public abstract void makeSound(String sound) ;
+    public abstract String makeSound() ;
     public void moveTo(Batiment destination){
 
         if (destination.welcome(this)) {
@@ -55,18 +55,18 @@ public abstract class Character {
         }
 
     }
-    
-    public abstract String toString();
+
     public String getName() {
         return name;
     }
     public void setName(String name) {
         this.name = name;
     }
-    public Genre getGender() {
+
+    public Gender getGender() {
         return gender;
     }
-    public void setGender(Genre gender) {
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
     public int getAge() {
@@ -104,6 +104,13 @@ public abstract class Character {
     }
     public void setPosition(Batiment position) {
         this.position = position;
+    }
+
+    @Override
+    public String toString() {
+        return "Character [name=" + name + ", gender=" + gender + ", age=" + age + ", tirednessStatus="
+                + tirednessStatus + ", isResting=" + isResting + ", hungerStatus=" + hungerStatus + ", xmasMagicStatus="
+                + xmasMagicStatus + ", position=" + position + "]";
     }
     
 }
