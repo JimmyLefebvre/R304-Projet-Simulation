@@ -1,4 +1,4 @@
-package VillagePereNoel;
+package Projet.src.VillagePereNoel;
 
 public class Food {
 

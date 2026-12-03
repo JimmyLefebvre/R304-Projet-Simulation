@@ -1,10 +1,10 @@
-package VillagePereNoel.Batiments;
+package Projet.src.VillagePereNoel.Batiments;
 
 import java.util.ArrayList;
 
 import javax.xml.stream.events.Characters;
 
-import VillagePereNoel.Characters.Character;
+import Projet.src.VillagePereNoel.Characters.Character;
 
 public abstract class Batiment {
 

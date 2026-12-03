@@ -1,7 +1,7 @@
-package VillagePereNoel.Characters;
+package Projet.src.VillagePereNoel.Characters;
 
-import VillagePereNoel.Food;
-import VillagePereNoel.Batiments.Batiment;
+import Projet.src.VillagePereNoel.Food;
+import Projet.src.VillagePereNoel.Batiments.Batiment;
 
 public abstract class Character {
 
