@@ -8,7 +8,7 @@ public class SantaClausElve extends Character {
 
     @Override
     public String toString() {
-        return "SantaClausElve";
+        return "SantaClausElve" + getName();
     }
 
     @Override
@@ -16,3 +16,4 @@ public class SantaClausElve extends Character {
         System.out.println(sound);
     }
 }
+

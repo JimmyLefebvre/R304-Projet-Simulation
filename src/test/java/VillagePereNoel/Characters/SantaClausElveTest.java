@@ -1,0 +1,45 @@
+package VillagePereNoel.Characters;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class SantaClausElveTest {
+
+    private SantaClausElve elve;
+
+    @BeforeEach
+    void setUp() {
+        elve = new SantaClausElve("Jingle", Character.Genre.Homme, 120);
+    }
+
+    @Test
+    void constructorInitialisesStatusesTo100() {
+        assertEquals("Jingle", elve.getName());
+        assertEquals(120, elve.getAge());
+        assertEquals(100, elve.getHungerStatus());
+        assertEquals(100, elve.getTirednessStatus());
+        assertEquals(100, elve.getXmasMagicStatus());
+        assertFalse(elve.isResting());
+    }
+
+    @Test
+    void toStringContainsName() {
+        assertTrue(elve.toString().contains("Jingle"));
+    }
+
+    @Test
+    void settersUpdateState() {
+        elve.setHungerStatus(40);
+        elve.setResting(true);
+        assertEquals(40, elve.getHungerStatus());
+        assertTrue(elve.isResting());
+    }
+
+    @Test
+    void moveToNullDoesNotChangePosition() {
+        elve.moveTo(null);
+        assertNull(elve.getPosition());
+    }
+}
