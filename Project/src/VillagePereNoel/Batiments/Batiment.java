@@ -63,6 +63,7 @@ public abstract class Batiment {
 
     public void setPresentCharacters(ArrayList<Character> presentCharacters) {
         this.presentCharacters = presentCharacters;
+        this.nbPresentCharacters = presentCharacters.size() ;
     }
 
     @Override

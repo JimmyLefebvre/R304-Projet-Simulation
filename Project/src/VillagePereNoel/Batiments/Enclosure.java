@@ -1,0 +1,50 @@
+package VillagePereNoel.Batiments;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public class Enclosure extends Batiment {
+    private boolean open ;
+    private String creatureType ;
+
+    public Enclosure() {
+        this(false) ;
+    }
+
+    public Enclosure(boolean open) {
+        super() ;
+        this.setName("Enclos") ;
+        this.setSurface(200) ;
+        this.setWelcomingCapacity(10) ;
+        this.setPresentCharacters(new ArrayList<Character>()) ;
+        this.open = open ;
+        this.creatureType = null ;
+    }
+
+    public boolean isOpen() {
+        return open ;
+    }
+
+    public void setOpen(boolean open) {
+        this.open = open ;
+    }
+    public String getCreatureType() {
+        return creatureType ;
+    }
+    public void setCreatureType(String creatureType) {
+        this.creatureType = creatureType ;
+    }
+
+    public boolean isAllowed(Character character) {
+        return false ;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        return super.welcome(character) ;
+    }
+    public void performActivities() {
+    }
+
+}
