@@ -34,6 +34,10 @@ public class PlayGround extends Batiment {
     }
 
     public void performActivities() {
+        for (int i = 0; i<this.getNbPresentCharacters;++i){
+            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
+            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
+        }
     }
 
 }

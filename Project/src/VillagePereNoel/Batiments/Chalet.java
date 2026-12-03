@@ -32,7 +32,10 @@ public class Chalet extends Batiment {
 
     @Override
     public boolean welcome(Character character) {
-        return super.welcome(character);
+        if this.isAllowed(character){
+            return super.welcome(character) ;
+        }
+        return false;
     }
     public void performActivities() {
         for (int i = 0; i<this.getNbPresentCharacters;++i){

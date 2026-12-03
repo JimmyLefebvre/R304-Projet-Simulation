@@ -27,8 +27,7 @@ public class Shop extends Batiment {
         if this.isAllowed(character){
             return super.welcome(character) ;
         }
-        return false;
-        
+        return false; 
     }
 
     public void performActivities() {

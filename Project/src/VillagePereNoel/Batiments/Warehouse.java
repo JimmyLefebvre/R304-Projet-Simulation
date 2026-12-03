@@ -16,7 +16,6 @@ public class Warehouse extends Batiment {
         this.setName("Réserve");
         this.setSurface(100);
         this.setWelcomingCapacity(0);
-        this.setPresentCharacters(new ArrayList<Character>());
         this.stock = new HashMap<String, Integer>();
         this.maxQuantityPerFood = 50;
     }
