@@ -32,7 +32,7 @@ public abstract class Character {
 
         if (destination.welcome(this)) {
 
-            this.position = destination ;
+            this.position = destination;
             
         }
         if (!destination.welcome(this)) {

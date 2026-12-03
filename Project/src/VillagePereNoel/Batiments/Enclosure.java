@@ -37,6 +37,9 @@ public class Enclosure extends Batiment {
     }
 
     public boolean isAllowed(Character character) {
+        if (character instanceof this.getCreatureType){
+            return true;
+        }
         return false ;
     }
 
@@ -45,6 +48,10 @@ public class Enclosure extends Batiment {
         return super.welcome(character) ;
     }
     public void performActivities() {
+        for (int i = 0; i<this.getNbPresentCharacters;++i){
+            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
+            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
+        }
     }
 
 }

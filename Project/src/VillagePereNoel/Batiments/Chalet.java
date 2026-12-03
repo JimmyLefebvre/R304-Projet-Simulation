@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import VillagePereNoel.Characters.Character;
 
 public class Chalet extends Batiment {
-    private String occupantsSex;
+    private String occupantsGender;
 
     public Chalet() {
         super();
@@ -13,17 +13,20 @@ public class Chalet extends Batiment {
         this.setSurface(60);
         this.setWelcomingCapacity(8);
         this.setPresentCharacters(new ArrayList<Character>());
-        this.occupantsSex = null;
+        this.occupantsGender = null;
     }
 
-    public String getOccupantsSex() {
-        return occupantsSex;
+    public String getOccupantsGender() {
+        return occupantsGender;
     }
-    public void setOccupantsSex(String occupantsSex) {
-        this.occupantsSex = occupantsSex;
+    public void setOccupantsSex(String occupantsGender) {
+        this.occupantsGender = occupantsGender;
     }
 
     public boolean isAllowed(Character character) {
+        if (character instanceof Humanoid && character.getGender()==this.getOccupantsGender()) {
+            return(true);
+        }
         return false;
     }
 
@@ -32,6 +35,10 @@ public class Chalet extends Batiment {
         return super.welcome(character);
     }
     public void performActivities() {
+        for (int i = 0; i<this.getNbPresentCharacters;++i){
+            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
+            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus+1)
+        }
     }
 
 }

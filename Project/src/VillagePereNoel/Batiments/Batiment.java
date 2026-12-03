@@ -61,9 +61,13 @@ public abstract class Batiment {
         return presentCharacters;
     }
 
+    public ArrayList<Character> getPresentCharactersIndex(int i) {
+        return presentCharacters.get(i);
+    }
+
     public void setPresentCharacters(ArrayList<Character> presentCharacters) {
         this.presentCharacters = presentCharacters;
-        this.nbPresentCharacters = presentCharacters.size() ;
+        this.nbPresentCharacters = presentCharacters.size();
     }
 
     @Override
@@ -77,8 +81,8 @@ public abstract class Batiment {
 
         if (nbPresentCharacters < welcomingCapacity) {
 
-            this.presentCharacters.add(character) ;
-            nbPresentCharacters += 1 ;
+            this.presentCharacters.add(character);
+            nbPresentCharacters += 1;
 
             return true ;
             
@@ -86,7 +90,7 @@ public abstract class Batiment {
 
             System.out.println("Le bâtiment a atteint sa capacité maximale d'accueil");
             
-            return false ;
+            return false;
             
         }
 
