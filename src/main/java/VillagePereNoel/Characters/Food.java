@@ -1,39 +1,20 @@
 package VillagePereNoel.Characters;
 
-public class Food {
+public enum Food {
+    COOKIE(20),
+    HOT_CHOCOLATE(25),
+    MARSHMALLOW(10),
+    OATMEAL(40),
+    CANDY_CANE(15),
+    CANDY(10);
 
-    private String name ;
-    private int nutritionalValue ;
+    private final int nutritionalValue;
 
-    public Food(String name, int nutritionalValue){
-
-        this.name = name ;
+    Food(int nutritionalValue) {
         this.nutritionalValue = nutritionalValue;
-
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public int getNutritionalValue() {
         return nutritionalValue;
     }
-
-    public void setNutritionalValue(int nutritionalValue) {
-        this.nutritionalValue = nutritionalValue;
-    }
-
-    @Override
-    public String toString() {
-        return "Food [name=" + name + ", nutritionalValue=" + nutritionalValue + "]";
-    }
-
-    
-   
-
 }
