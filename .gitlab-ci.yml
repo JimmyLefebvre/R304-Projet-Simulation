@@ -2,10 +2,11 @@ image: maven:3.9-eclipse-temurin-25
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  MAVEN_CLI_OPTS: "--batch-mode --errors --show-version"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --show-version --no-transfer-progress"
 
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key:
+    files: [pom.xml]
   paths:
     - .m2/repository/
 
@@ -13,15 +14,6 @@ stages:
   - build
   - test
   - docs
-
-javadoc:
-  stage: docs
-  script:
-    - mvn $MAVEN_CLI_OPTS javadoc:javadoc
-  artifacts:
-    expire_in: 30 days
-    paths:
-      - target/site/apidocs/
 
 compile:
   stage: build
@@ -42,3 +34,12 @@ test:
       - target/site/jacoco/
     reports:
       junit: target/surefire-reports/TEST-*.xml
+
+javadoc:
+  stage: docs
+  script:
+    - mvn $MAVEN_CLI_OPTS javadoc:javadoc
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - target/site/apidocs/
