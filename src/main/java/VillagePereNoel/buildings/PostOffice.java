@@ -1,22 +1,22 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class Workshop extends Batiment {
 
-    public Workshop() {
-        super();
-        this.setName("Atelier de fabrication");
-        this.setSurface(80);
-        this.setWelcomingCapacity(12);
-        this.setNbPresentCharacters(0);
+public class PostOffice extends Building {
+
+    public PostOffice() {
+        super() ;
+        this.setName("Bureau de poste");
+        this.setSurface(70);
+        this.setWelcomingCapacity(6);
         this.setPresentCharacters(new ArrayList<Character>());
     }
 
     public boolean isAllowed(Character character) {
-        return false;
+        return false ;
     }
 
     @Override
@@ -24,8 +24,7 @@ public class Workshop extends Batiment {
         if this.isAllowed(character){
             return super.welcome(character) ;
         }
-        return false; 
-    }
+        return false;
 
     public void performActivities() {
         for (int i = 0; i<this.getNbPresentCharacters;++i){

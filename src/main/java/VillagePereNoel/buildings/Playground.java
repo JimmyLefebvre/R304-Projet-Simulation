@@ -1,15 +1,16 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class PlayGround extends Batiment {
+public class Playground extends Building {
 
     private boolean open;
     private int cleaningFrequency;
 
-    public PlayGround() {
+    public Playground() {
+        
         super();
         this.setName("Aire de jeux");
         this.setSurface(300);

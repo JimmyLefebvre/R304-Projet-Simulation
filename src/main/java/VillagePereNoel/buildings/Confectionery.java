@@ -1,10 +1,12 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.*;
 
-public class CandyShop extends Batiment {
-    public CandyShop() {
+public class Confectionery extends Building {
+    
+    public Confectionery() {
         super();
         this.setName("Confiserie") ;
         this.setSurface(50) ;
@@ -21,16 +23,17 @@ public class CandyShop extends Batiment {
 
     @Override
     public boolean welcome(Character character) {
-        if this.isAllowed(character){
+        if (this.isAllowed(character)) {
             return super.welcome(character) ;
         }
         return false;
     }
 
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
+        for (int i = 0; i < this.getPresentCharacters().size(); ++i) {
+            Character character = this.getPresentCharacters().get(i);
+            character.setXmasMagicStatus(character.getXmasMagicStatus() + 1);
+            character.setTirednessStatus(character.getTirednessStatus() - 1);
         }
     }
 }

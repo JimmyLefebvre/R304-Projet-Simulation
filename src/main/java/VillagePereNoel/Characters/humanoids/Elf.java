@@ -1,8 +1,10 @@
-package VillagePereNoel.Characters;
+package VillagePereNoel.Characters.humanoids;
 
-public class SantaClausElve extends Character {
+import VillagePereNoel.Characters.Character;
 
-    public SantaClausElve(String name, Genre genre, int age) {
+public sealed class Elf extends Character implements Humanoid permits MischiviousElf{
+
+    public Elf(String name, Gender genre, int age) {
         super(name, genre, age);
     }
 

@@ -1,19 +1,17 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
-import javax.xml.stream.events.Characters;
-
 import VillagePereNoel.Characters.Character;
 
-public abstract class Batiment {
+public abstract class Building {
 
     private enum Cleanliness {bad, correct, good} ;
 
     private String name ;
     private int surface ; 
     private int welcomingCapacity ;
-    private Cleanliness clealinessLevel ;
+    private Cleanliness cleanlinessLevel ;
     private int nbPresentCharacters ;
     private ArrayList<Character> presentCharacters ;
 
@@ -44,11 +42,11 @@ public abstract class Batiment {
     }
 
     public Cleanliness getClealinessLevel() {
-        return clealinessLevel;
+        return cleanlinessLevel;
     }
 
-    public void setClealinessLevel(Cleanliness clealinessLevel) {
-        this.clealinessLevel = clealinessLevel;
+    public void setCleanlinessLevel(Cleanliness cleanlinessLevel) {
+        this.cleanlinessLevel = cleanlinessLevel;
     }
 
     public int getNbPresentCharacters() {
@@ -70,7 +68,7 @@ public abstract class Batiment {
     @Override
     public String toString() {
         return "Batiment [name=" + name + ", surface=" + surface + ", welcomingCapacity=" + welcomingCapacity
-                + ", clealinessLevel=" + clealinessLevel + ", nbPresentCharacters=" + nbPresentCharacters
+                + ", clealinessLevel=" + cleanlinessLevel + ", nbPresentCharacters=" + nbPresentCharacters
                 + ", presentCharacters=" + presentCharacters + "]";
     }
 
@@ -95,9 +93,9 @@ public abstract class Batiment {
 
     public void clean(){
 
-        if(nbPresentCharacters == 0 && clealinessLevel == Cleanliness.bad){
+        if(nbPresentCharacters == 0 && cleanlinessLevel == Cleanliness.bad){
 
-            this.setClealinessLevel(Cleanliness.good);
+            this.setCleanlinessLevel(Cleanliness.good);
 
         } else {
 

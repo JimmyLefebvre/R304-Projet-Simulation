@@ -1,10 +1,10 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class ClockTower extends Batiment {
+public class ClockTower extends Building {
 
     private static ClockTower instance ;
     private int totalChristmasMagic ;
@@ -39,7 +39,7 @@ public class ClockTower extends Batiment {
     }
 
 
-    public int calculateTotalChristmasMagic(ArrayList<Batiment> batiments) {
+    public int calculateTotalChristmasMagic(ArrayList<Building> batiments) {
         return totalChristmasMagic ;
     }
 
