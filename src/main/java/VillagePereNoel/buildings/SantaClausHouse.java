@@ -1,11 +1,11 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
 
-public class SantaClausHouse extends Batiment {
+public class SantaClausHouse extends Building {
 
     private static SantaClausHouse instance;
 

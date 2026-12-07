@@ -1,12 +1,13 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class Shop extends Batiment {
+public class ToyShop extends Building {
 
-    public Shop() {
+    public ToyShop() {
+        
         super() ;
         this.setName("Boutique de jouets") ;
         this.setSurface(60) ;

@@ -1,4 +1,4 @@
-package VillagePereNoel;
+package VillagePereNoel.Characters;
 
 public class Food {
 

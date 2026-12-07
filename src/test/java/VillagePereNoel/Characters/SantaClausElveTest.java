@@ -5,13 +5,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+
 class SantaClausElveTest {
 
-    private SantaClausElve elve;
+    private Elf elve;
 
     @BeforeEach
     void setUp() {
-        elve = new SantaClausElve("Jingle", Character.Genre.Homme, 120);
+        elve = new Elf("Jingle", Character.Gender.MALE, 120);
     }
 
     @Test

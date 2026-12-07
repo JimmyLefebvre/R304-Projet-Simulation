@@ -1,10 +1,10 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class Enclosure extends Batiment {
+public class Enclosure extends Building {
     private boolean open ;
     private String creatureType ;
 

@@ -1,12 +1,12 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class School extends Batiment {
+public class MagicSchool extends Building {
 
-    public Shcool() {
+    public MagicSchool() {
         super();
         this.setName("École de magie");
         this.setSurface(150);

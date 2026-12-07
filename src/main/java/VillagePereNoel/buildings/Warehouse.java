@@ -1,12 +1,11 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import VillagePereNoel.Characters.Character;
 
-import java.util.HashMap;
-
-public class Warehouse extends Batiment {
+public class Warehouse extends Building {
 
     private HashMap<String, Integer> stock ;
     private int maxQuantityPerFood ;

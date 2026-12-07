@@ -1,13 +1,13 @@
-package VillagePereNoel.Batiments;
+package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
 
-public class Chalet extends Batiment {
+public class Dormitory extends Building {
     private String occupantsGender;
 
-    public Chalet() {
+    public Dormitory() {
         super();
         this.setName("Chalet dortoir");
         this.setSurface(60);
