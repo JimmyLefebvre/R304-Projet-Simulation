@@ -21,16 +21,14 @@ public class PostOffice extends Building {
 
     @Override
     public boolean welcome(Character character) {
-        if this.isAllowed(character){
+        if (this.isAllowed(character)) {
             return super.welcome(character) ;
         }
         return false;
-
-    public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
-        }
     }
 
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
 }

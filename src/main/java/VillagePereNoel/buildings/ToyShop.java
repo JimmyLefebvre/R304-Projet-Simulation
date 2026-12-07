@@ -3,6 +3,7 @@ package VillagePereNoel.buildings;
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class ToyShop extends Building {
 
@@ -12,7 +13,6 @@ public class ToyShop extends Building {
         this.setName("Boutique de jouets") ;
         this.setSurface(60) ;
         this.setWelcomingCapacity(15) ;
-        this.setNbPresentCharacters(0) ;
         this.setPresentCharacters(new ArrayList<Character>()) ;
     }
 
@@ -25,17 +25,14 @@ public class ToyShop extends Building {
 
     @Override
     public boolean welcome(Character character) {
-        if this.isAllowed(character){
+        if (this.isAllowed(character)) {
             return super.welcome(character) ;
         }
         return false; 
     }
 
+    @Override
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
-        }
+        applyActivity(1, -1);
     }
-
 }

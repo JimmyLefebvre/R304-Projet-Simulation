@@ -6,14 +6,13 @@ import VillagePereNoel.Characters.Character;
 
 public abstract class Building {
 
-    private enum Cleanliness {bad, correct, good} ;
+    public enum Cleanliness { bad, correct, good }
 
-    private String name ;
-    private int surface ; 
-    private int welcomingCapacity ;
-    private Cleanliness cleanlinessLevel ;
-    private int nbPresentCharacters ;
-    private ArrayList<Character> presentCharacters ;
+    private String name;
+    private int surface;
+    private int welcomingCapacity;
+    private Cleanliness cleanlinessLevel = Cleanliness.good;
+    private ArrayList<Character> presentCharacters = new ArrayList<>();
 
     
 
@@ -41,20 +40,16 @@ public abstract class Building {
         this.welcomingCapacity = welcomingCapacity;
     }
 
-    public Cleanliness getClealinessLevel() {
-        return cleanlinessLevel;
+    public Cleanliness getCleanlinessLevel() { 
+        return cleanlinessLevel; 
     }
 
     public void setCleanlinessLevel(Cleanliness cleanlinessLevel) {
         this.cleanlinessLevel = cleanlinessLevel;
     }
 
-    public int getNbPresentCharacters() {
-        return nbPresentCharacters;
-    }
-
-    public void setNbPresentCharacters(int nbPresentCharacters) {
-        this.nbPresentCharacters = nbPresentCharacters;
+    public int getNbPresentCharacters() { 
+        return presentCharacters.size(); 
     }
 
     public ArrayList<Character> getPresentCharacters() {
@@ -68,44 +63,33 @@ public abstract class Building {
     @Override
     public String toString() {
         return "Batiment [name=" + name + ", surface=" + surface + ", welcomingCapacity=" + welcomingCapacity
-                + ", clealinessLevel=" + cleanlinessLevel + ", nbPresentCharacters=" + nbPresentCharacters
+                + ", clealinessLevel=" + cleanlinessLevel + ", nbPresentCharacters=" + getNbPresentCharacters()
                 + ", presentCharacters=" + presentCharacters + "]";
     }
 
-    public boolean welcome(Character character){
-
-        if (nbPresentCharacters < welcomingCapacity) {
-
-            this.presentCharacters.add(character) ;
-            nbPresentCharacters += 1 ;
-
-            return true ;
-            
-        } else {
-
-            System.out.println("Le bâtiment a atteint sa capacité maximale d'accueil");
-            
-            return false ;
-            
+    public boolean welcome(Character character) {
+        if (presentCharacters.size() < welcomingCapacity) {
+            presentCharacters.add(character);
+            return true;
         }
-
+        System.out.println("Le bâtiment a atteint sa capacité maximale d'accueil");
+        return false;
     }
 
-    public void clean(){
+    protected void applyActivity(int magic, int tiredness) {
+        for (Character c : presentCharacters) {
+            c.setXmasMagicStatus(c.getXmasMagicStatus() + magic);
+            c.setTirednessStatus(c.getTirednessStatus() + tiredness);
+        }
+    }
 
-        if(nbPresentCharacters == 0 && cleanlinessLevel == Cleanliness.bad){
+    public void performActivities() {}
 
-            this.setCleanlinessLevel(Cleanliness.good);
-
+    public void clean() {
+        if (presentCharacters.isEmpty() && cleanlinessLevel == Cleanliness.bad) {
+            cleanlinessLevel = Cleanliness.good;
         } else {
-
             System.out.println("Le batiment doit être vide et sale pour être entretenu");
-
         }
-
     }
-    
-
-
-    
 }

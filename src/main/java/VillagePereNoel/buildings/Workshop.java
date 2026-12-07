@@ -11,7 +11,6 @@ public class Workshop extends Building {
         this.setName("Atelier de fabrication");
         this.setSurface(80);
         this.setWelcomingCapacity(12);
-        this.setNbPresentCharacters(0);
         this.setPresentCharacters(new ArrayList<Character>());
     }
 
@@ -21,17 +20,15 @@ public class Workshop extends Building {
 
     @Override
     public boolean welcome(Character character) {
-        if this.isAllowed(character){
+        if (this.isAllowed(character)) {
             return super.welcome(character) ;
         }
         return false; 
     }
 
+    @Override
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
-        }
+        applyActivity(1, -1);
     }
 
 }
