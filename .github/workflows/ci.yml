@@ -14,7 +14,15 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - run: mvn --batch-mode --no-transfer-progress verify
+      - run: mvn --batch-mode --no-transfer-progress verify javadoc:javadoc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            target/site/jacoco/
+            target/surefire-reports/
+          retention-days: 14
 
   sync-gitlab:
     if: github.event_name == 'push'
