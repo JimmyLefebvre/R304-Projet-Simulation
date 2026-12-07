@@ -26,10 +26,6 @@ public abstract class Character {
         
     }
 
-    public abstract void makeSound(String sound);
-
-    public abstract String toString();
-
     public void moveTo(Building destination) {
         if (destination == null) {
             System.out.println("Ce n'est pas une destination valide.");
@@ -47,6 +43,13 @@ public abstract class Character {
             this.hungerStatus = Math.min(100, this.hungerStatus + food.getNutritionalValue());
         }
     }
+
+    public void makeSound(String sound) {
+        System.out.println(sound); 
+    }
+
+    @Override
+    public String toString() { return getClass().getSimpleName() + " " + name; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

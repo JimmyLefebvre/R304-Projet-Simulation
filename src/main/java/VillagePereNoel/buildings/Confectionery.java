@@ -2,7 +2,7 @@ package VillagePereNoel.buildings;
 
 import java.util.ArrayList;
 import VillagePereNoel.Characters.Character;
-import VillagePereNoel.Characters.*;
+import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class Confectionery extends Building {
     
@@ -29,11 +29,8 @@ public class Confectionery extends Building {
         return false;
     }
 
+    @Override
     public void performActivities() {
-        for (int i = 0; i < this.getPresentCharacters().size(); ++i) {
-            Character character = this.getPresentCharacters().get(i);
-            character.setXmasMagicStatus(character.getXmasMagicStatus() + 1);
-            character.setTirednessStatus(character.getTirednessStatus() - 1);
-        }
+        applyActivity(1, -1);
     }
 }

@@ -3,9 +3,9 @@ package VillagePereNoel.buildings;
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class Dormitory extends Building {
-    private String occupantsGender;
 
     public Dormitory() {
         super();
@@ -16,32 +16,30 @@ public class Dormitory extends Building {
         this.occupantsGender = null;
     }
 
-    public String getOccupantsGender() {
-        return occupantsGender;
+    private Character.Gender occupantsGender;
+    
+    public Character.Gender getOccupantsGender() { 
+        return occupantsGender; 
     }
-    public void setOccupantsSex(String occupantsGender) {
-        this.occupantsGender = occupantsGender;
+    public void setOccupantsGender(Character.Gender g) { 
+        this.occupantsGender = g; 
     }
 
-    public boolean isAllowed(Character character) {
-        if (character instanceof Humanoid && character.getGender()==this.getOccupantsGender()) {
-            return(true);
+    public boolean isAllowed(Character c) {
+        return c instanceof Humanoid && c.getGender() == occupantsGender;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
         }
         return false;
     }
 
     @Override
-    public boolean welcome(Character character) {
-        if this.isAllowed(character){
-            return super.welcome(character) ;
-        }
-        return false;
-    }
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus+1)
-        }
+        applyActivity(1, 1);
     }
 
 }

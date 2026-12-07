@@ -3,10 +3,10 @@ package VillagePereNoel.buildings;
 import java.util.ArrayList;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.creatures.Creature;
 
 public class Enclosure extends Building {
     private boolean open ;
-    private String creatureType ;
 
     public Enclosure() {
         this(false) ;
@@ -29,33 +29,31 @@ public class Enclosure extends Building {
     public void setOpen(boolean open) {
         this.open = open ;
     }
-    public String getCreatureType() {
-        return creatureType ;
-    }
-    public void setCreatureType(String creatureType) {
-        this.creatureType = creatureType ;
+    public Class<? extends Creature> getCreatureType() {
+        return creatureType;
     }
 
-    public boolean isAllowed(Character character) {
-        if (character instanceof this.getCreatureType){
-            return true;
-        }
-        return false ;
+    public void setCreatureType(Class<? extends Creature> creatureType) {
+        this.creatureType = creatureType;
     }
+
+    private Class<? extends Creature> creatureType;
+
+    public boolean isAllowed(Character c) {
+    return creatureType != null && creatureType.isInstance(c);
+}
 
     @Override
     public boolean welcome(Character character) {
-        if this.isAllowed(character){
+        if (this.isAllowed(character)) {
             return super.welcome(character) ;
         }
         return false;
         
     }
+    @Override
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
-        }
+        applyActivity(1, -1);
     }
 
 }

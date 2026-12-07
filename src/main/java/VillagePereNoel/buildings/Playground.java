@@ -34,11 +34,8 @@ public class Playground extends Building {
         this.cleaningFrequency = cleaningFrequency;
     }
 
+    @Override
     public void performActivities() {
-        for (int i = 0; i<this.getNbPresentCharacters;++i){
-            this.getPresentCharactersIndex(i).setXmasMagicStatus(i.getXmasMagicStatus+1)
-            this.getPresentCharactersIndex(i).setTirednessStatus(i.getTirednessStatus-1)
-        }
+        applyActivity(1, -1);
     }
-
 }
