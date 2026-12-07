@@ -12,6 +12,16 @@ cache:
 stages:
   - build
   - test
+  - docs
+
+javadoc:
+  stage: docs
+  script:
+    - mvn $MAVEN_CLI_OPTS javadoc:javadoc
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - target/site/apidocs/
 
 compile:
   stage: build

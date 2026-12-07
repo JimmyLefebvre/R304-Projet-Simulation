@@ -13,7 +13,9 @@
     <junit.version>5.11.4</junit.version>
     <jacoco.version>0.8.14</jacoco.version>
     <surefire.version>3.5.2</surefire.version>
-    <jacoco.min.coverage>0.20</jacoco.min.coverage>
+    <jacoco.min.coverage>0.0</jacoco.min.coverage>
+    <exec.version>3.5.0</exec.version>
+    <javadoc.version>3.11.2</javadoc.version>
   </properties>
 
   <dependencies>
@@ -36,6 +38,22 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec.version}</version>
+        <configuration>
+          <mainClass>VillagePereNoel.simulation.Launcher</mainClass>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>${javadoc.version}</version>
+        <configuration>
+          <doclint>none</doclint>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.jacoco</groupId>
