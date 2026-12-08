@@ -1,4 +1,4 @@
-package VillagePereNoel.Characters;
+package VillagePereNoel.Characters.humanoids;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.humanoids.Elf;
 
 class ElfTest {

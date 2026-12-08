@@ -24,7 +24,7 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
     @Override
     public void behaveFantastically() {
 
-        if ((this.getPosition().getClass() == MagicSchool.class || this.getPosition().getClass() == Playground.class) && this.getTirednessStatus() >= 10) {
+        if ((isIn(MagicSchool.class) || isIn(Playground.class)) && getTirednessStatus() >= 10) {
             
            this.gainMagicFromActivity();
            this.changeTiredness(-10); 
@@ -42,7 +42,7 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
     public void entertain() {
         
         
-        if ((this.getPosition().getClass() == ToyShop.class || this.getPosition().getClass() == Playground.class) && this.getTirednessStatus() >= 10 ) {
+        if ((isIn(ToyShop.class) || isIn(Playground.class)) && getTirednessStatus() >= 10) {
             
            this.gainMagicFromActivity();
            this.changeTiredness(-10); 
@@ -58,7 +58,7 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
     @Override
     public void work() {
         
-        if(this.getPosition().getClass() == Workshop.class){
+        if(isIn(Workshop.class)){
 
             if(!this.isWorking() && this.getTirednessStatus() >= 60){
 
@@ -68,7 +68,7 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
             
             }
 
-        }else{
+        } else {
 
             throw new IllegalStateException("Le bâtiment doit être un atelier ou le personnage travaille déjà");
 
@@ -84,6 +84,25 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
 
         }
 
+    }
+
+    public void progressWork() {
+
+        if (this.isWorking()) {
+
+            this.timeWorked++;
+
+            if (this.timeWorked >= TIME_TO_COMPLETE_WORK) {
+
+                this.setWorking(false);
+                this.timeWorked = 0;
+            }
+        } else if (this.getTirednessStatus() >= 60) {
+            
+            this.setWorking(true);
+            this.changeTiredness(-60);
+            this.gainMagicFromActivity();
+        }
     }
 }
 
