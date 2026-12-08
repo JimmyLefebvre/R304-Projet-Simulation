@@ -1,7 +1,16 @@
 package VillagePereNoel.Characters.humanoids;
 
-import VillagePereNoel.Characters.Character;
+public final class PostalElf extends Elf {
 
-public final class PostalElf extends Character implements Humanoid{
+    private String sound = "Votre courrier est là" ;
+
     public PostalElf(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
 }
