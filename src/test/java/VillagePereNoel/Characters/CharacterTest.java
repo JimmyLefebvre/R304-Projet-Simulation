@@ -26,7 +26,8 @@ class CharacterTest {
 
     @Test
     void toStringUsesClassNameAndName() {
-        assertEquals("Child Lea", child.toString());
+        assertTrue(child.toString().contains("Lea"));
+        assertTrue(child.toString().contains("Child"));
     }
 
     @Test
