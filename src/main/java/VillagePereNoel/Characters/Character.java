@@ -6,6 +6,11 @@ public abstract class Character {
 
     public enum Gender { FEMALE, MALE }
 
+    public final static int MIN_STAT = 0 ;
+    public final static int MAX_STAT = 100 ;
+    public final static int INITIAL_MAGIC = 50 ;
+
+
     private String name;
     private Gender gender;
     private int age;
@@ -16,14 +21,31 @@ public abstract class Character {
     private Building position;
 
     public Character(String name, Gender gender, int age) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Le nom ne peut pas être vide.");
+        }
+        if (gender == null) {
+            throw new IllegalArgumentException("Le genre est obligatoire.");
+        }
+        if (age < 0) {
+            throw new IllegalArgumentException("L'âge ne peut pas être négatif.");
+        }
+
         this.name = name;
         this.gender = gender;
         this.age = age;
+        this.hungerStatus = MAX_STAT;    
+        this.tirednessStatus = MAX_STAT;  
+        this.xmasMagicStatus = INITIAL_MAGIC; 
         this.isResting = false;
-        this.tirednessStatus = 100;
-        this.hungerStatus = 100;
-        this.xmasMagicStatus = 100;
-        
+    }
+
+
+    @Override
+    public String toString() {
+        return "Character [nom=" + name + ", niveau de fatigue=" + tirednessStatus + ", niveau de faim=" + hungerStatus
+                + ", Magie de Noël=" + xmasMagicStatus + ", classe=" + getClass().getSimpleName() + "]";
     }
 
     public void moveTo(Building destination) {
@@ -38,18 +60,129 @@ public abstract class Character {
         }
     }
 
-    public void eat(Food food) {
-        if (this.hungerStatus < 100) {
-            this.hungerStatus = Math.min(100, this.hungerStatus + food.getNutritionalValue());
+    public boolean eat(Food food) {
+
+        if (!this.isResting() && this.hungerStatus != MAX_STAT) {
+
+            if (food.getNutritionalValue() + this.getHungerStatus()  > MAX_STAT) {
+
+                this.hungerStatus = MAX_STAT ; 
+
+                return true ;
+
+            }
+            else {
+
+                this.hungerStatus += food.getNutritionalValue() ;
+
+                return true ;
+
+            }
+        
+        } else {
+
+            return false ;
+
         }
     }
 
-    public void makeSound(String sound) {
-        System.out.println(sound); 
+    public void rest() {
+
+        this.isResting = true ;
+
     }
 
-    @Override
-    public String toString() { return getClass().getSimpleName() + " " + name; }
+    public void wakeUp(){
+
+        this.isResting = false ;
+
+    }
+
+    public boolean isWorking(){
+        //TODO
+        return false ;
+    }
+
+    public void changeTiredness(int value){
+
+        if(this.tirednessStatus + value < MAX_STAT && this.tirednessStatus + value> MIN_STAT){
+
+            this.tirednessStatus += value ;
+
+        }
+
+        if (this.tirednessStatus + value > MAX_STAT){
+
+            this.tirednessStatus = MAX_STAT ;
+        }
+
+        if (this.tirednessStatus + value < MIN_STAT) {
+
+            this.tirednessStatus = MIN_STAT ;
+            
+        }
+
+    }
+
+    public void changeHunger(int value){
+
+        if(this.hungerStatus + value < MAX_STAT && this.hungerStatus + value> MIN_STAT){
+
+            this.hungerStatus += value ;
+
+        }
+
+        if (this.hungerStatus + value > MAX_STAT){
+
+            this.hungerStatus = MAX_STAT ;
+        }
+
+        if (this.hungerStatus + value < MIN_STAT) {
+
+            this.hungerStatus = MIN_STAT ;
+            
+        }
+
+    }
+
+    public void makeSound(String sound){
+
+        System.out.println(sound);
+
+    }
+
+    public void increaseMagic(int value){
+
+        if(this.xmasMagicStatus + value > MAX_STAT){
+        
+            this.xmasMagicStatus = MAX_STAT ;
+        }
+        else {
+
+            this.xmasMagicStatus += value ;
+
+        }
+
+    }
+
+
+
+    public void decreaseMagic(int value){
+
+        
+        if(this.xmasMagicStatus - value < MIN_STAT){
+        
+            this.xmasMagicStatus = MIN_STAT ;
+        }
+        else {
+
+            this.xmasMagicStatus -= value ;
+
+        }
+
+    }
+
+    
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

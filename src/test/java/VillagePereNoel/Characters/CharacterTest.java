@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.creatures.Creature;
 import VillagePereNoel.Characters.creatures.Reindeer;
 import VillagePereNoel.Characters.humanoids.Child;
@@ -25,7 +26,8 @@ class CharacterTest {
 
     @Test
     void toStringUsesClassNameAndName() {
-        assertEquals("Child Lea", child.toString());
+        assertTrue(child.toString().contains("Lea"));
+        assertTrue(child.toString().contains("Child"));
     }
 
     @Test
@@ -110,5 +112,41 @@ class CharacterTest {
         MischiviousElf imp = new MischiviousElf("Pip", Character.Gender.MALE, 50);
         assertInstanceOf(Elf.class, imp);
         assertInstanceOf(Humanoid.class, imp);
+    }
+
+    private Character newCharacter() {
+        return new Reindeer("Rudolph", Gender.MALE, 5);
+    }
+
+    @Test
+    void magicStaysBetween0And100() {
+        Character c = newCharacter();
+        c.increaseMagic(500);
+        assertEquals(100, c.getXmasMagicStatus());
+        c.decreaseMagic(500);
+        assertEquals(0, c.getXmasMagicStatus());
+    }
+
+    @Test
+    void cannotEatWhileResting() {
+        Character c = newCharacter();
+        c.changeHunger(-50);
+        c.rest();
+        assertFalse(c.eat(Food.COOKIE));
+    }
+
+    @Test
+    void eatingRaisesHungerGauge() {
+        Character c = newCharacter();
+        c.changeHunger(-50);
+        assertTrue(c.eat(Food.COOKIE));
+    }
+
+    @Test
+    void invalidConstructorArgumentsAreRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Reindeer(null, Gender.MALE, 5));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Reindeer("X", Gender.MALE, -1));
     }
 }

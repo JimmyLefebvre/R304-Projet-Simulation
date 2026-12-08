@@ -9,11 +9,6 @@ public sealed class Elf extends Character implements Humanoid permits Mischiviou
     }
 
     @Override
-    public String toString() {
-        return "SantaClausElve" + getName();
-    }
-
-    @Override
     public void makeSound(String sound) {
         System.out.println(sound);
     }

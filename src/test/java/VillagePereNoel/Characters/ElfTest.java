@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.humanoids.Elf;
 
-class SantaClausElveTest {
+class ElfTest {
 
     private Elf elve;
 
@@ -23,7 +23,7 @@ class SantaClausElveTest {
         assertEquals(120, elve.getAge());
         assertEquals(100, elve.getHungerStatus());
         assertEquals(100, elve.getTirednessStatus());
-        assertEquals(100, elve.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC, elve.getXmasMagicStatus());
         assertFalse(elve.isResting());
     }
 

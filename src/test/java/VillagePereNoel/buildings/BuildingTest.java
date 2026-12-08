@@ -65,7 +65,7 @@ class BuildingTest {
     void schoolGivesMagicAndCostsEnergy() {
         school.welcome(elf);
         school.performActivities();
-        assertEquals(101, elf.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
         assertEquals(99, elf.getTirednessStatus());
     }
 
@@ -75,7 +75,7 @@ class BuildingTest {
         dorm.setOccupantsGender(Character.Gender.MALE);
         dorm.welcome(elf);
         dorm.performActivities();
-        assertEquals(101, elf.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
         assertEquals(101, elf.getTirednessStatus());
     }
 
@@ -85,8 +85,8 @@ class BuildingTest {
         school.welcome(elf);
         school.welcome(other);
         school.performActivities();
-        assertEquals(101, elf.getXmasMagicStatus());
-        assertEquals(101, other.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC + 1, other.getXmasMagicStatus());
     }
 
     @Test
