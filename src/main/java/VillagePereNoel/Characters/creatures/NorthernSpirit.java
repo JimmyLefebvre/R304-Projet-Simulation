@@ -2,6 +2,8 @@ package VillagePereNoel.Characters.creatures;
 
 import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.FantasticBeing;
+import VillagePereNoel.buildings.MagicSchool;
+import VillagePereNoel.buildings.Playground;
 
 public final class NorthernSpirit extends Character implements Creature, FantasticBeing {
 
@@ -21,8 +23,17 @@ public final class NorthernSpirit extends Character implements Creature, Fantast
 
     @Override
     public void behaveFantastically() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'behaveFantastically'");
+        
+        if ((this.getPosition().getClass() == MagicSchool.class || this.getPosition().getClass() == Playground.class) && this.getTirednessStatus() >= 10) {
+            
+           this.gainMagicFromActivity();
+           this.changeTiredness(-10); 
+
+        } else {
+
+            throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
+
+        }
     }
 
 }

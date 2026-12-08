@@ -107,6 +107,18 @@ public abstract class Character {
         }
     }
 
+    protected boolean isIn(Class<? extends Building> type) {
+
+        if(this.getPosition() == null) {
+
+            return false ;
+
+        }
+
+        return type.isInstance(this.getPosition());
+
+    }
+
     public void rest() {
 
         this.isResting = true ;
