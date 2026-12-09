@@ -23,18 +23,18 @@ public class Launcher {
     }
 
     public static List<Simulation> buildSimulations() {
-        List<Simulation> simulations = new ArrayList<>();
-        // TODO(simulations)
-        // simulations.add(new SantaVillageSimulation());
-        // simulations.add(new WerewolfColonySimulation());
-        return simulations;
+        List<Simulation> simulation = new ArrayList<>();
+        // TODO(simulation)
+        // simulation.add(new SantaVillageSimulation());
+        // simulation.add(new WerewolfColonySimulation());
+        return simulation;
     }
 
-    public static void run(Scanner in, PrintStream out, List<Simulation> simulations) {
+    public static void run(Scanner in, PrintStream out, List<Simulation> simulation) {
         while (true) {
             out.println("=== Simulations ===");
-            for (int i = 0; i < simulations.size(); i++) {
-                out.printf("%d. %s%n", i + 1, simulations.get(i).getName());
+            for (int i = 0; i < simulation.size(); i++) {
+                out.printf("%d. %s%n", i + 1, simulation.get(i).getName());
             }
             out.println("0. Quitter");
             out.print("Votre choix : ");
@@ -59,12 +59,12 @@ public class Launcher {
                 out.println("Au revoir !");
                 return;
             }
-            if (choice < 1 || choice > simulations.size()) {
+            if (choice < 1 || choice > simulation.size()) {
                 out.println("Erreur : choix hors intervalle.");
                 continue;
             }
 
-            simulations.get(choice - 1).start();
+            simulation.get(choice - 1).start();
         }
     }
 }
