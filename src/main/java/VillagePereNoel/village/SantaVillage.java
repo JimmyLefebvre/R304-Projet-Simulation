@@ -11,7 +11,6 @@ import VillagePereNoel.Characters.Food;
 import VillagePereNoel.Characters.creatures.LivingSnowman;
 import VillagePereNoel.Characters.creatures.NorthernSpirit;
 import VillagePereNoel.Characters.creatures.Reindeer;
-import VillagePereNoel.Characters.creatures.Werewolf;
 import VillagePereNoel.Characters.humanoids.Child;
 import VillagePereNoel.Characters.humanoids.Elf;
 import VillagePereNoel.Characters.humanoids.MischiviousElf;
@@ -302,7 +301,7 @@ public class SantaVillage {
     }
 
     /**
-     * Construit le village par défaut : 13 bâtiments et 17 personnages.
+     * Construit le village par défaut : 13 bâtiments et 15 personnages.
      *
      * <p>La configuration est écrite en dur et valide : toute exception ici est donc
      * un bug de programmation, signalé par une {@link IllegalStateException}.
@@ -354,9 +353,6 @@ public class SantaVillage {
             village.place(new Reindeer("Rudolph", Gender.MALE, 6), reindeerEnclosure);
             village.place(new Reindeer("Comet", Gender.MALE, 5), reindeerEnclosure);
             village.place(new Reindeer("Vixen", Gender.MALE, 7), reindeerEnclosure);
-
-            village.place(new Werewolf("Fenrir", Gender.MALE, 70), wolfEnclosure);
-            village.place(new Werewolf("Luna", Gender.FEMALE, 60), wolfEnclosure);
 
             return village;
 

@@ -124,7 +124,7 @@ class SantaVillageTest {
         village = SantaVillage.createDefault();
         assertFalse(CharactersList.getInstance()
                 .filter(VillagePereNoel.Characters.humanoids.MischiviousElf.class).isEmpty());
-        assertEquals(17, CharactersList.getInstance().size());
+        assertEquals(15, CharactersList.getInstance().size());
     }
 
     @Test
@@ -133,7 +133,7 @@ class SantaVillageTest {
         village = SantaVillage.createDefault();
 
         assertEquals(13, village.getBuildings().size());
-        assertEquals(17, CharactersList.getInstance().size());
+        assertEquals(15, CharactersList.getInstance().size());
     }
 
     @Test
@@ -157,6 +157,6 @@ class SantaVillageTest {
         for (int i = 0; i < 500; i++) {
             village.applyRandomEvent();
         }
-        assertEquals(17, CharactersList.getInstance().size());
+        assertEquals(15, CharactersList.getInstance().size());
     }
 }
