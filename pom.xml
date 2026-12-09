@@ -16,9 +16,20 @@
     <jacoco.min.coverage>0.0</jacoco.min.coverage>
     <exec.version>3.5.0</exec.version>
     <javadoc.version>3.11.2</javadoc.version>
+    <javafx.version>25.0.1</javafx.version>
   </properties>
 
   <dependencies>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -45,6 +56,14 @@
         <version>${exec.version}</version>
         <configuration>
           <mainClass>VillagePereNoel.simulation.Launcher</mainClass>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>VillagePereNoel.ui.MainApp</mainClass>
         </configuration>
       </plugin>
       <plugin>

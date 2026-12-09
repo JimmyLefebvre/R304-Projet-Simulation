@@ -1,6 +1,8 @@
 package VillagePereNoel.Characters;
 
 import VillagePereNoel.buildings.Building;
+import VillagePereNoel.exceptions.BuildingFullException;
+import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
 public abstract class Character {
 
@@ -51,17 +53,21 @@ public abstract class Character {
                 + ", Magie de Noël=" + xmasMagicStatus + ", classe=" + getClass().getSimpleName() + "]";
     }
 
-    public void moveTo(Building destination) {
-        if (destination == null) {
-            System.out.println("Ce n'est pas une destination valide.");
-            return;
+    public void moveTo(Building destination)
+        throws ForbiddenCharacterException, BuildingFullException {
+            if (destination == null) {
+                System.out.println("Ce n'est pas une destination valide.");
+                return;
+            }
+            if (destination == position) {
+                return;
+            }
+            destination.welcome(this);
+            if (position != null) {
+                position.removeCharacter(this);
+            }
+            position = destination;
         }
-        if (destination.welcome(this)) {
-            this.position = destination;
-        } else {
-            System.out.println("Le batiment est plein.");
-        }
-    }
 
     public void gainMagicFromActivity(){
 
@@ -125,46 +131,12 @@ public abstract class Character {
 
     }
 
-    public void changeTiredness(int value){
-
-        if(this.tirednessStatus + value < MAX_STAT && this.tirednessStatus + value> MIN_STAT){
-
-            this.tirednessStatus += value ;
-
-        }
-
-        if (this.tirednessStatus + value > MAX_STAT){
-
-            this.tirednessStatus = MAX_STAT ;
-        }
-
-        if (this.tirednessStatus + value < MIN_STAT) {
-
-            this.tirednessStatus = MIN_STAT ;
-            
-        }
-
+    public void changeTiredness(int value) {
+        this.tirednessStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.tirednessStatus + value));
     }
 
-    public void changeHunger(int value){
-
-        if(this.hungerStatus + value < MAX_STAT && this.hungerStatus + value> MIN_STAT){
-
-            this.hungerStatus += value ;
-
-        }
-
-        if (this.hungerStatus + value > MAX_STAT){
-
-            this.hungerStatus = MAX_STAT ;
-        }
-
-        if (this.hungerStatus + value < MIN_STAT) {
-
-            this.hungerStatus = MIN_STAT ;
-            
-        }
-
+    public void changeHunger(int value) {
+        this.hungerStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.hungerStatus + value));
     }
 
     public String makeSound(){
