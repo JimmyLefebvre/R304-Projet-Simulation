@@ -1,5 +1,7 @@
-package VillagePereNoel.Characters;
+package VillagePereNoel.village;
 
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.humanoids.Elf;
 import VillagePereNoel.exceptions.*;
 import VillagePereNoel.buildings.*;
