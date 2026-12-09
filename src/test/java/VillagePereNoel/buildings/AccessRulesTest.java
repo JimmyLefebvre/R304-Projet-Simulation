@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.creatures.LivingSnowman;
 import VillagePereNoel.Characters.creatures.Reindeer;
-import VillagePereNoel.Characters.creatures.Werewolf;
 import VillagePereNoel.Characters.humanoids.Child;
 import VillagePereNoel.Characters.humanoids.Elf;
 import VillagePereNoel.Characters.humanoids.PostalElf;
@@ -24,9 +23,9 @@ class AccessRulesTest {
     private final PostalElf postal = new PostalElf("Penny", Character.Gender.FEMALE, 60);
     private final XmasFairy fairy = new XmasFairy("Stella", Character.Gender.FEMALE, 200);
     private final Child child = new Child("Lea", Character.Gender.FEMALE, 8);
+    private final Child child2 = new Child("Leo", Character.Gender.MALE, 8);
     private final Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
     private final Reindeer reindeer2 = new Reindeer("Comet", Character.Gender.MALE, 6);
-    private final Werewolf wolf = new Werewolf("Fenrir", Character.Gender.MALE, 40);
     private final LivingSnowman snowman = new LivingSnowman("Frosty", Character.Gender.MALE, 2);
 
     private static void assertRefused(Building b, Character c) {
@@ -46,8 +45,7 @@ class AccessRulesTest {
         Confectionery shop = new Confectionery(new Warehouse());
         shop.welcome(child);
         shop.welcome(reindeer);
-        shop.welcome(wolf);
-        assertEquals(3, shop.getNbPresentCharacters());
+        assertEquals(2, shop.getNbPresentCharacters());
     }
 
     @Test
@@ -74,7 +72,7 @@ class AccessRulesTest {
         Enclosure pen = new Enclosure();
         pen.welcome(reindeer);
         assertEquals(Reindeer.class, pen.getCreatureType());
-        assertRefused(pen, wolf);
+        assertRefused(pen, snowman);
         pen.welcome(reindeer2);
         assertEquals(2, pen.getNbPresentCharacters());
     }
@@ -104,7 +102,7 @@ class AccessRulesTest {
         school.welcome(snowman);
         assertRefused(school, child);
         assertRefused(school, reindeer);
-        assertRefused(school, wolf);
+        assertRefused(school, child2);
     }
 
     @Test
@@ -131,7 +129,7 @@ class AccessRulesTest {
         Playground p = new Playground();
         assertFalse(p.isIndoor());
         p.welcome(child);
-        p.welcome(wolf);
+        p.welcome(snowman);
         p.welcome(reindeer);
         assertEquals(3, p.getNbPresentCharacters());
     }
