@@ -5,6 +5,6 @@ import VillagePereNoel.Characters.Character;
 /**
  * Marque les créatures du village, limitées aux types explicitement autorisés.
  */
-public sealed interface Creature permits Reindeer, Werewolf, LivingSnowman, NorthernSpirit{
+public sealed interface Creature permits Reindeer, LivingSnowman, NorthernSpirit{
     
 }
