@@ -22,8 +22,10 @@ import VillagePereNoel.Characters.humanoids.MischiviousElf;
 import VillagePereNoel.Characters.humanoids.PostalElf;
 import VillagePereNoel.Characters.humanoids.Worker;
 import VillagePereNoel.Characters.humanoids.XmasFairy;
-import VillagePereNoel.buildings.Confectionery;
-import VillagePereNoel.buildings.MagicSchool;
+import VillagePereNoel.buildings.Playground;
+import VillagePereNoel.buildings.ToyShop;
+import VillagePereNoel.exceptions.BuildingFullException;
+import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
 class CharacterTest {
 
@@ -87,44 +89,44 @@ class CharacterTest {
 
     @Test
     void moveToAcceptedBuildingSetsPosition() throws Exception {
-        MagicSchool school = new MagicSchool();
-        child.moveTo(school);
-        assertSame(school, child.getPosition());
-        assertTrue(school.getPresentCharacters().contains(child));
+        Playground playground = new Playground();
+        child.moveTo(playground);
+        assertSame(playground, child.getPosition());
+        assertTrue(playground.getPresentCharacters().contains(child));
     }
 
     @Test
     void moveToFullBuildingKeepsPosition() {
-        MagicSchool school = new MagicSchool();
-        school.setWelcomingCapacity(0);
-        assertThrows(BuildingFullException.class, () -> child.moveTo(school));
+        Playground playground = new Playground();
+        playground.setWelcomingCapacity(0);
+        assertThrows(BuildingFullException.class, () -> child.moveTo(playground));
         assertNull(child.getPosition());
     }
 
     @Test
     void moveToForbiddenBuildingKeepsPosition() {
         Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
-        assertThrows(ForbiddenCharacterException.class, () -> reindeer.moveTo(new Confectionery()));
+        assertThrows(ForbiddenCharacterException.class, () -> reindeer.moveTo(new ToyShop()));
         assertNull(reindeer.getPosition());
     }
 
     @Test
     void moveToLeavesThePreviousBuilding() throws Exception {
-        MagicSchool school = new MagicSchool();
-        Confectionery shop = new Confectionery();
-        child.moveTo(school);
+        Playground playground = new Playground();
+        ToyShop shop = new ToyShop();
+        child.moveTo(playground);
         child.moveTo(shop);
-        assertEquals(0, school.getNbPresentCharacters());
+        assertEquals(0, playground.getNbPresentCharacters());
         assertEquals(1, shop.getNbPresentCharacters());
         assertSame(shop, child.getPosition());
     }
 
     @Test
     void moveToSameBuildingDoesNotDuplicate() throws Exception {
-        MagicSchool school = new MagicSchool();
-        child.moveTo(school);
-        child.moveTo(school);
-        assertEquals(1, school.getNbPresentCharacters());
+        Playground playground = new Playground();
+        child.moveTo(playground);
+        child.moveTo(playground);
+        assertEquals(1, playground.getNbPresentCharacters());
     }
 
     @Test

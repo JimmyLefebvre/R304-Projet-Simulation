@@ -53,19 +53,25 @@ public abstract class Character {
 
     public void moveTo(Building destination)
         throws ForbiddenCharacterException, BuildingFullException {
-            if (destination == null) {
-                System.out.println("Ce n'est pas une destination valide.");
-                return;
-            }
-            if (destination == position) {
-                return;
-            }
-            destination.welcome(this);
-            if (position != null) {
-                position.removeCharacter(this);
-            }
-            position = destination;
+        if (destination == null) {
+            System.out.println("Ce n'est pas une destination valide.");
+            return;
         }
+        if (destination == position) {
+            return;
+        }
+        if (!destination.isAllowed(this)) {
+            throw new ForbiddenCharacterException(name);
+        }
+        if (destination.isFull()) {
+            throw new BuildingFullException(destination.getName());
+        }
+        if (position != null) {
+            position.removeCharacter(this);
+        }
+        destination.welcome(this);
+        position = destination;
+    }
 
     public boolean eat(Food food) {
 

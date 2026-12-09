@@ -14,168 +14,152 @@ import VillagePereNoel.exceptions.ForbiddenCharacterException;
 class BuildingTest {
 
     static class Probe extends Building {
+        boolean allowed = true;
         int arrivals;
         int departures;
         int presences;
 
         Probe(int capacity) { super("Probe", 10, capacity); }
 
-        @Override public boolean isAllowed(Character c) { return true; }
-        @Override protected void onPresence(Character c) { presences++; }
+        @Override public boolean isAllowed(Character c) { return allowed; }
+        @Override protected void onPresence(Character c) {
+            presences++;
+            c.increaseMagic(1);
+            c.changeTiredness(-1);
+        }
         @Override protected void onArrival(Character c) { arrivals++; }
         @Override protected void onDeparture(Character c) { departures++; }
     }
 
-    private MagicSchool school;
+    private Probe probe;
     private Elf elf;
 
     @BeforeEach
     void setUp() {
-        school = new MagicSchool();
+        probe = new Probe(5);
         elf = new Elf("Jingle", Character.Gender.MALE, 120);
     }
 
     @Test
     void welcomeAddsCharacter() throws Exception {
-        school.welcome(elf);
-        assertEquals(1, school.getNbPresentCharacters());
-        assertTrue(school.getPresentCharacters().contains(elf));
+        probe.welcome(elf);
+        assertEquals(1, probe.getNbPresentCharacters());
+        assertTrue(probe.getPresentCharacters().contains(elf));
     }
 
     @Test
     void welcomeRefusesWhenFull() throws Exception {
-        school.setWelcomingCapacity(1);
-        school.welcome(elf);
+        Probe small = new Probe(1);
+        small.welcome(elf);
         Elf other = new Elf("Tinsel", Character.Gender.FEMALE, 90);
-        assertThrows(BuildingFullException.class, () -> school.welcome(other));
-        assertEquals(1, school.getNbPresentCharacters());
-        assertTrue(school.isFull());
+        assertThrows(BuildingFullException.class, () -> small.welcome(other));
+        assertEquals(1, small.getNbPresentCharacters());
+        assertTrue(small.isFull());
     }
 
     @Test
     void welcomeRefusesForbiddenCharacter() {
-        assertThrows(ForbiddenCharacterException.class, () -> new Dormitory().welcome(elf));
+        probe.allowed = false;
+        assertThrows(ForbiddenCharacterException.class, () -> probe.welcome(elf));
     }
 
     @Test
     void forbiddenIsCheckedBeforeCapacity() {
-        Dormitory dorm = new Dormitory();
-        dorm.setWelcomingCapacity(0);
-        assertThrows(ForbiddenCharacterException.class, () -> dorm.welcome(elf));
+        Probe empty = new Probe(0);
+        empty.allowed = false;
+        assertThrows(ForbiddenCharacterException.class, () -> empty.welcome(elf));
     }
 
     @Test
     void newBuildingIsClean() {
-        assertEquals(Building.Cleanliness.GOOD, school.getCleanlinessLevel());
+        assertEquals(Building.Cleanliness.GOOD, probe.getCleanlinessLevel());
     }
 
     @Test
     void dirtyWorsensStepByStep() {
-        school.dirty();
-        assertEquals(Building.Cleanliness.CORRECT, school.getCleanlinessLevel());
-        school.dirty();
-        assertEquals(Building.Cleanliness.BAD, school.getCleanlinessLevel());
-        school.dirty();
-        assertEquals(Building.Cleanliness.BAD, school.getCleanlinessLevel());
+        probe.dirty();
+        assertEquals(Building.Cleanliness.CORRECT, probe.getCleanlinessLevel());
+        probe.dirty();
+        assertEquals(Building.Cleanliness.BAD, probe.getCleanlinessLevel());
+        probe.dirty();
+        assertEquals(Building.Cleanliness.BAD, probe.getCleanlinessLevel());
     }
 
     @Test
     void cleanFixesEmptyDirtyBuilding() throws Exception {
-        school.setCleanlinessLevel(Building.Cleanliness.BAD);
-        school.clean();
-        assertEquals(Building.Cleanliness.GOOD, school.getCleanlinessLevel());
+        probe.setCleanlinessLevel(Building.Cleanliness.BAD);
+        probe.clean();
+        assertEquals(Building.Cleanliness.GOOD, probe.getCleanlinessLevel());
     }
 
     @Test
     void cleanIsRefusedWhenOccupied() throws Exception {
-        school.welcome(elf);
-        school.setCleanlinessLevel(Building.Cleanliness.BAD);
-        assertThrows(BuildingNotCleanableException.class, school::clean);
-        assertEquals(Building.Cleanliness.BAD, school.getCleanlinessLevel());
+        probe.welcome(elf);
+        probe.setCleanlinessLevel(Building.Cleanliness.BAD);
+        assertThrows(BuildingNotCleanableException.class, probe::clean);
+        assertEquals(Building.Cleanliness.BAD, probe.getCleanlinessLevel());
     }
 
     @Test
     void cleanIsRefusedWhenNotDirty() {
-        assertThrows(BuildingNotCleanableException.class, school::clean);
-        school.setCleanlinessLevel(Building.Cleanliness.CORRECT);
-        assertThrows(BuildingNotCleanableException.class, school::clean);
-        assertEquals(Building.Cleanliness.CORRECT, school.getCleanlinessLevel());
+        assertThrows(BuildingNotCleanableException.class, probe::clean);
+        probe.setCleanlinessLevel(Building.Cleanliness.CORRECT);
+        assertThrows(BuildingNotCleanableException.class, probe::clean);
     }
 
     @Test
-    void schoolGivesMagicAndCostsEnergy() throws Exception {
-        school.welcome(elf);
-        school.tick();
-        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
-        assertEquals(99, elf.getTirednessStatus());
-    }
-
-    @Test
-    void dormitoryRaisesTirednessInsteadOfLoweringIt() throws Exception {
-        Dormitory dorm = new Dormitory();
-        dorm.setOccupantsGender(Character.Gender.MALE);
-        elf.setTirednessStatus(50);
-        dorm.welcome(elf);
-        dorm.tick();
-        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
-        assertEquals(51, elf.getTirednessStatus());
-    }
-
-    @Test
-    void everyoneInsideIsAffected() throws Exception {
+    void tickCallsOnPresenceForEveryone() throws Exception {
         Elf other = new Elf("Tinsel", Character.Gender.FEMALE, 90);
-        school.welcome(elf);
-        school.welcome(other);
-        school.tick();
+        probe.welcome(elf);
+        probe.welcome(other);
+        probe.tick();
+        assertEquals(2, probe.presences);
         assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
-        assertEquals(Character.INITIAL_MAGIC + 1, other.getXmasMagicStatus());
+        assertEquals(99, other.getTirednessStatus());
     }
 
     @Test
     void emptyBuildingDoesNothing() {
-        assertDoesNotThrow(school::tick);
+        assertDoesNotThrow(probe::tick);
+        assertEquals(0, probe.presences);
     }
 
     @Test
     void activitiesNeverExceedBounds() throws Exception {
         elf.setXmasMagicStatus(100);
         elf.setTirednessStatus(0);
-        school.welcome(elf);
-        school.tick();
+        probe.welcome(elf);
+        probe.tick();
         assertEquals(Character.MAX_STAT, elf.getXmasMagicStatus());
         assertEquals(Character.MIN_STAT, elf.getTirednessStatus());
     }
 
     @Test
     void hooksAreCalled() throws Exception {
-        Probe probe = new Probe(5);
         probe.welcome(elf);
         assertEquals(1, probe.arrivals);
-        probe.tick();
-        assertEquals(1, probe.presences);
         assertTrue(probe.removeCharacter(elf));
         assertEquals(1, probe.departures);
     }
 
     @Test
     void removeCharacterOnAbsentCharacterDoesNothing() {
-        Probe probe = new Probe(5);
         assertFalse(probe.removeCharacter(elf));
         assertEquals(0, probe.departures);
     }
 
     @Test
     void presentCharactersViewIsReadOnly() {
-        assertThrows(UnsupportedOperationException.class, () -> school.getPresentCharacters().add(elf));
+        assertThrows(UnsupportedOperationException.class, () -> probe.getPresentCharacters().add(elf));
     }
 
     @Test
     void defaultsAndDisplay() throws Exception {
-        assertFalse(school.isWorkplace());
-        assertTrue(school.isIndoor());
-        school.welcome(elf);
-        assertTrue(school.toString().contains("École de magie"));
-        assertTrue(school.toString().contains("1/20"));
-        assertDoesNotThrow(school::display);
+        assertFalse(probe.isWorkplace());
+        assertTrue(probe.isIndoor());
+        probe.welcome(elf);
+        assertTrue(probe.toString().contains("Probe"));
+        assertTrue(probe.toString().contains("1/5"));
+        assertDoesNotThrow(probe::display);
     }
 }

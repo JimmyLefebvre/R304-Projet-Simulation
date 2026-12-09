@@ -1,6 +1,7 @@
 package VillagePereNoel.buildings;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.FantasticBeing;
 
 public class MagicSchool extends Building {
 
@@ -10,12 +11,13 @@ public class MagicSchool extends Building {
 
     @Override
     public boolean isAllowed(Character c) {
-        return true;
+        return c instanceof FantasticBeing;
     }
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(-1);
+        if (c instanceof FantasticBeing being) {
+            being.behaveFantastically();
+        }
     }
 }
