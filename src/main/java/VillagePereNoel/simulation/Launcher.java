@@ -18,10 +18,20 @@ public class Launcher {
     private Launcher() {
     }
 
+    /**
+     * Lance le menu avec la liste des simulations disponibles.
+     *
+     * @param args arguments de la ligne de commande, non utilisés
+     */
     public static void main(String[] args) {
         run(new Scanner(System.in), System.out, buildSimulations());
     }
 
+    /**
+     * Construit une liste mutable des simulations du projet.
+     *
+     * @return liste des simulations, vide tant que leur ajout reste à implémenter
+     */
     public static List<Simulation> buildSimulations() {
         List<Simulation> simulation = new ArrayList<>();
         // TODO(simulation)
@@ -30,6 +40,13 @@ public class Launcher {
         return simulation;
     }
 
+    /**
+     * Affiche le menu et exécute les simulations choisies jusqu'à la demande de quitter ou la fin de l'entrée.
+     *
+     * @param in source des choix, qui n'est pas fermée par cette méthode
+     * @param out destination des messages du menu
+     * @param simulation simulations proposées dans le menu
+     */
     public static void run(Scanner in, PrintStream out, List<Simulation> simulation) {
         while (true) {
             out.println("=== Simulations ===");
