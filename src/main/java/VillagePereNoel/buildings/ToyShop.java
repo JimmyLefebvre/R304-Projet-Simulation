@@ -1,6 +1,7 @@
 package VillagePereNoel.buildings;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Entertainable;
 import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class ToyShop extends Building {
@@ -16,7 +17,8 @@ public class ToyShop extends Building {
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(-1);
+        if (c instanceof Entertainable entertainable) {
+            entertainable.entertain();
+        }
     }
 }
