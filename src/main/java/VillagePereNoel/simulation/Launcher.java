@@ -1,5 +1,8 @@
 package VillagePereNoel.simulation;
 
+// TODO(simulation)
+// import VillagePereNoel.village.SantaVillageSimulation;
+
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +33,8 @@ public class Launcher {
      */
     public static List<Simulation> buildSimulations() {
         List<Simulation> simulation = new ArrayList<>();
+        // TODO(simulation)
+        // simulation.add(new SantaVillageSimulation());
         return simulation;
     }
 
