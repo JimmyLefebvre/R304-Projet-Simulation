@@ -1,6 +1,9 @@
 package VillagePereNoel.buildings;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+import VillagePereNoel.Characters.humanoids.Worker;
+import VillagePereNoel.Characters.humanoids.XmasFairy;
 
 public class Workshop extends Building {
 
@@ -9,13 +12,19 @@ public class Workshop extends Building {
     }
 
     @Override
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    @Override
     public boolean isAllowed(Character c) {
-        return false;
+        return c instanceof Elf || c instanceof XmasFairy;
     }
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(-1);
+        if (c instanceof Worker worker) {
+            worker.work();
+        }
     }
 }

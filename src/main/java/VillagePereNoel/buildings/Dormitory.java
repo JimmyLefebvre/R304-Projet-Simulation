@@ -5,23 +5,42 @@ import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class Dormitory extends Building {
 
+    private static final int REST_PER_TICK = 1;
+
     private Character.Gender occupantsGender;
 
     public Dormitory() {
         super("Chalet dortoir", 60, 8);
     }
 
-    public Character.Gender getOccupantsGender() { return occupantsGender; }
-    public void setOccupantsGender(Character.Gender g) { this.occupantsGender = g; }
+    public Character.Gender getOccupantsGender() {
+        return occupantsGender;
+    }
 
     @Override
     public boolean isAllowed(Character c) {
-        return c instanceof Humanoid && c.getGender() == occupantsGender;
+        return c instanceof Humanoid
+                && (occupantsGender == null || c.getGender() == occupantsGender);
+    }
+
+    @Override
+    protected void onArrival(Character c) {
+        if (occupantsGender == null) {
+            occupantsGender = c.getGender();
+        }
+        c.rest();
+    }
+
+    @Override
+    protected void onDeparture(Character c) {
+        c.wakeUp();
+        if (getNbPresentCharacters() == 0) {
+            occupantsGender = null;
+        }
     }
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(1);
+        c.changeTiredness(REST_PER_TICK);
     }
 }

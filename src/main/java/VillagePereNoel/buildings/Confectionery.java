@@ -1,22 +1,32 @@
 package VillagePereNoel.buildings;
 
+import java.util.Objects;
+
 import VillagePereNoel.Characters.Character;
-import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class Confectionery extends Building {
 
-    public Confectionery() {
+    private final Warehouse supply;
+
+    public Confectionery(Warehouse supply) {
         super("Confiserie", 50, 10);
+        this.supply = Objects.requireNonNull(supply, "supply");
     }
 
     @Override
     public boolean isAllowed(Character c) {
-        return c instanceof Humanoid;
+        return true;
     }
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(-1);
+        if (c.isResting()) {
+            return;
+        }
+        supply.pickAvailableFood().ifPresent(food -> {
+            if (c.eat(food)) {
+                supply.removeFood(food, 1);
+            }
+        });
     }
 }

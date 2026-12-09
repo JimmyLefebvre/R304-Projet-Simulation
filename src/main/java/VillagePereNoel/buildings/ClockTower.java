@@ -1,27 +1,36 @@
 package VillagePereNoel.buildings;
 
-import java.util.List;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.CharactersList;
 
 public class ClockTower extends Building {
 
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static ClockTower instance;
-    private int totalChristmasMagic;
 
     private ClockTower() {
         super("Tour de l'horloge", 40, 0);
     }
 
-    public static ClockTower getInstance() {
+    public static synchronized ClockTower getInstance() {
         if (instance == null) {
             instance = new ClockTower();
         }
         return instance;
     }
 
-    public int getTotalChristmasMagic() { return totalChristmasMagic; }
-    public void setTotalChristmasMagic(int totalChristmasMagic) { this.totalChristmasMagic = totalChristmasMagic; }
+    public int getTotalMagic() {
+        return CharactersList.getInstance().getAll().stream()
+                .mapToInt(Character::getXmasMagicStatus)
+                .sum();
+    }
+
+    public String getTime() {
+        return LocalTime.now().format(TIME_FORMAT);
+    }
 
     @Override
     public boolean isAllowed(Character c) {
@@ -31,11 +40,10 @@ public class ClockTower extends Building {
     @Override
     protected void onPresence(Character c) {}
 
-    public int calculateTotalChristmasMagic(List<Building> buildings) {
-        return totalChristmasMagic;
-    }
-
-    public String getTime() {
-        return null;
+    @Override
+    public void display() {
+        System.out.println("Bâtiment : " + getName());
+        System.out.println("  heure : " + getTime());
+        System.out.println("  magie de Noël totale : " + getTotalMagic());
     }
 }

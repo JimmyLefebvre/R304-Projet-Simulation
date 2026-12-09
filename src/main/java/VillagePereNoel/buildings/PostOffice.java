@@ -1,6 +1,7 @@
 package VillagePereNoel.buildings;
 
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.PostalElf;
 
 public class PostOffice extends Building {
 
@@ -9,13 +10,19 @@ public class PostOffice extends Building {
     }
 
     @Override
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    @Override
     public boolean isAllowed(Character c) {
-        return false;
+        return c instanceof PostalElf;
     }
 
     @Override
     protected void onPresence(Character c) {
-        c.increaseMagic(1);
-        c.changeTiredness(-1);
+        if (c instanceof PostalElf postalElf) {
+            postalElf.work();
+        }
     }
 }

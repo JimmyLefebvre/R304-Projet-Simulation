@@ -10,7 +10,7 @@ public class SantaClausHouse extends Building {
         super("Maison du Père Noël", 120, 0);
     }
 
-    public static SantaClausHouse getInstance() {
+    public static synchronized SantaClausHouse getInstance() {
         if (instance == null) {
             instance = new SantaClausHouse();
         }
