@@ -11,6 +11,7 @@ public abstract class Character {
     public final static int MIN_STAT = 0 ;
     public final static int MAX_STAT = 100 ;
     public final static int INITIAL_MAGIC = 50 ;
+    public final static int ACTIVITY_GAIN = 5 ; 
 
 
     private String name;
@@ -22,6 +23,7 @@ public abstract class Character {
     private int xmasMagicStatus;
     private Building position;
     private String sound ;
+    private boolean working ;
 
     public Character(String name, Gender gender, int age) {
 
@@ -67,6 +69,12 @@ public abstract class Character {
             position = destination;
         }
 
+    public void gainMagicFromActivity(){
+
+        this.increaseMagic(ACTIVITY_GAIN) ;
+
+    }
+
     public boolean eat(Food food) {
 
         if (!this.isResting() && this.hungerStatus != MAX_STAT) {
@@ -93,6 +101,18 @@ public abstract class Character {
         }
     }
 
+    protected boolean isIn(Class<? extends Building> type) {
+
+        if(this.getPosition() == null) {
+
+            return false ;
+
+        }
+
+        return type.isInstance(this.getPosition());
+
+    }
+
     public void rest() {
 
         this.isResting = true ;
@@ -106,8 +126,9 @@ public abstract class Character {
     }
 
     public boolean isWorking(){
-        //TODO
-        return false ;
+
+        return working ;
+
     }
 
     public void changeTiredness(int value) {
@@ -173,4 +194,6 @@ public abstract class Character {
     public void setXmasMagicStatus(int xmasMagicStatus) { this.xmasMagicStatus = xmasMagicStatus; }
     public Building getPosition() { return position; }
     public void setPosition(Building position) { this.position = position; }
+    public boolean getWorking() {return this.working ;}
+    public void setWorking(boolean status){this.working = status ;}
 }
