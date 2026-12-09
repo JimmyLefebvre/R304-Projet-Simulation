@@ -1,34 +1,21 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
-
 
 public class PostOffice extends Building {
 
     public PostOffice() {
-        super() ;
-        this.setName("Bureau de poste");
-        this.setSurface(70);
-        this.setWelcomingCapacity(6);
-        this.setPresentCharacters(new ArrayList<Character>());
-    }
-
-    public boolean isAllowed(Character character) {
-        return false ;
+        super("Bureau de poste", 70, 6);
     }
 
     @Override
-    public boolean welcome(Character character) {
-        if (this.isAllowed(character)) {
-            return super.welcome(character) ;
-        }
+    public boolean isAllowed(Character c) {
         return false;
     }
 
     @Override
-    public void performActivities() {
-        applyActivity(1, -1);
+    protected void onPresence(Character c) {
+        c.increaseMagic(1);
+        c.changeTiredness(-1);
     }
 }

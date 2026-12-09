@@ -41,7 +41,7 @@ class ElfTest {
     }
 
     @Test
-    void moveToNullDoesNotChangePosition() {
+    void moveToNullDoesNotChangePosition() throws Exception {
         elve.moveTo(null);
         assertNull(elve.getPosition());
     }

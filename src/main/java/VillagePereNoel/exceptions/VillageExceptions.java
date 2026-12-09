@@ -9,7 +9,7 @@ package VillagePereNoel.exceptions;
 
 public class VillageExceptions extends Exception {
 
-    VillageExceptions(String errorMessage){
+    public VillageExceptions(String errorMessage){
 
         super (errorMessage) ;
 
