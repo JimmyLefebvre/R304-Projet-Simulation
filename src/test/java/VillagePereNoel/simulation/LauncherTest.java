@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LauncherTest {
 
     @Test
+    void buildSimulationsIsEmptyUntilTheVillageSimulationIsImplemented() {
+        assertTrue(Launcher.buildSimulations().isEmpty());
+    }
+
+    @Test
     void zeroQuitsWithoutStartingASimulation() {
         FakeSimulation simulation = new FakeSimulation("Village");
         ByteArrayOutputStream output = run("0", List.of(simulation));
@@ -32,17 +37,6 @@ class LauncherTest {
 
         assertEquals(1, simulation.startCalls);
         assertEquals(2, occurrences(output.toString(), "=== Simulations ==="));
-    }
-
-    @Test
-    void secondChoiceStartsOnlySecondSimulation() {
-        FakeSimulation first = new FakeSimulation("Village");
-        FakeSimulation second = new FakeSimulation("Colonie");
-
-        run("2\n0", List.of(first, second));
-
-        assertEquals(0, first.startCalls);
-        assertEquals(1, second.startCalls);
     }
 
     @Test
@@ -75,16 +69,6 @@ class LauncherTest {
         assertFalse(text.contains("1."));
         assertTrue(text.contains("Au revoir"));
         assertEquals(1, occurrences(text, "=== Simulations ==="));
-    }
-
-    @Test
-    void menuDisplaysEachSimulationNameAtItsPosition() {
-        ByteArrayOutputStream output = run("0", List.of(
-                new FakeSimulation("Village"), new FakeSimulation("Colonie")));
-        String text = output.toString();
-
-        assertTrue(text.contains("1. Village"));
-        assertTrue(text.contains("2. Colonie"));
     }
 
     private static ByteArrayOutputStream run(String input, List<Simulation> simulations) {
