@@ -78,8 +78,8 @@ public abstract class Building {
 
     protected void applyActivity(int magic, int tiredness) {
         for (Character c : presentCharacters) {
-            c.setXmasMagicStatus(c.getXmasMagicStatus() + magic);
-            c.setTirednessStatus(c.getTirednessStatus() + tiredness);
+            c.increaseMagic(magic);
+            c.changeTiredness(tiredness);
         }
     }
 
