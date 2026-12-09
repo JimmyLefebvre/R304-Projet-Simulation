@@ -1,9 +1,5 @@
 package VillagePereNoel.simulation;
 
-// TODO(simulations)
-// import VillagePereNoel.village.SantaVillageSimulation;
-// import VillagePereNoel.werewolves.WerewolfColonySimulation;
-
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,15 +24,12 @@ public class Launcher {
     }
 
     /**
-     * Construit une liste mutable des simulations du projet.
+     * Construit la liste mutable des simulations prévues pour le projet.
      *
-     * @return liste des simulations, vide tant que leur ajout reste à implémenter
+     * @return liste des simulations, actuellement vide en attendant l'implémentation du village
      */
     public static List<Simulation> buildSimulations() {
         List<Simulation> simulation = new ArrayList<>();
-        // TODO(simulation)
-        // simulation.add(new SantaVillageSimulation());
-        // simulation.add(new WerewolfColonySimulation());
         return simulation;
     }
 
