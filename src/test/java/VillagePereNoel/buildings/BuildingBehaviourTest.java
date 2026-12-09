@@ -9,6 +9,9 @@ import VillagePereNoel.Characters.Food;
 import VillagePereNoel.Characters.creatures.Reindeer;
 import VillagePereNoel.Characters.humanoids.Elf;
 
+/**
+ * Vérifie les effets propres aux bâtiments sur leurs occupants et leur état.
+ */
 class BuildingBehaviourTest {
 
     private final Elf elf = new Elf("Jingle", Character.Gender.MALE, 120);

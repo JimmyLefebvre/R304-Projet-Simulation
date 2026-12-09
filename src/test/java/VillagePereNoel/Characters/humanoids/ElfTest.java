@@ -9,6 +9,9 @@ import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.humanoids.Elf;
 
+/**
+ * Vérifie l'initialisation et les opérations élémentaires d'un lutin.
+ */
 class ElfTest {
 
     private Elf elve;

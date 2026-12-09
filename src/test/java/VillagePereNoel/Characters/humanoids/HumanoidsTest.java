@@ -11,6 +11,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Vérifie les types, les capacités et les activités des humanoïdes.
+ */
 class HumanoidsTest {
 
     @BeforeEach

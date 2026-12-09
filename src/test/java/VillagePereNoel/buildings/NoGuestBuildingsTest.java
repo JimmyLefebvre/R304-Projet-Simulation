@@ -11,6 +11,9 @@ import VillagePereNoel.Characters.Food;
 import VillagePereNoel.Characters.humanoids.Elf;
 import VillagePereNoel.exceptions.BuildingNotCleanableException;
 
+/**
+ * Vérifie les bâtiments sans occupants et les opérations de la réserve.
+ */
 class NoGuestBuildingsTest {
 
     private final Elf elf = new Elf("Jingle", Character.Gender.MALE, 120);

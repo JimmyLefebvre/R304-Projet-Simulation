@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 
 import VillagePereNoel.Characters.humanoids.Child;
 
+/**
+ * Vérifie l'accès singleton et les opérations de la liste des personnages.
+ */
 class CharactersListTest {
 
     private final CharactersList list = CharactersList.getInstance();

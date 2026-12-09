@@ -11,6 +11,9 @@ import VillagePereNoel.exceptions.BuildingFullException;
 import VillagePereNoel.exceptions.BuildingNotCleanableException;
 import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
+/**
+ * Vérifie l'accueil, les cycles de présence et l'entretien du bâtiment de base.
+ */
 class BuildingTest {
 
     static class Probe extends Building {

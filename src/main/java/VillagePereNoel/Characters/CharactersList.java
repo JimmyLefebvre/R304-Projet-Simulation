@@ -21,7 +21,11 @@ public class CharactersList implements Iterable<Character> {
 
     private CharactersList() {}
 
-    /** Renvoie l'unique instance de la liste. */
+    /**
+     * Renvoie l'unique instance de la liste.
+     *
+     * @return instance partagée de la liste
+     */
     public static synchronized CharactersList getInstance() {
         if (instance == null) {
             instance = new CharactersList();
@@ -29,24 +33,42 @@ public class CharactersList implements Iterable<Character> {
         return instance;
     }
 
-    /** Ajoute un personnage ; un personnage nul est ignoré. */
+    /**
+     * Ajoute un personnage ; un personnage nul est ignoré.
+     *
+     * @param c personnage à ajouter
+     */
     public synchronized void add(Character c) {
         if (c != null) {
             characters.add(c);
         }
     }
 
-    /** Retire un personnage ; renvoie {@code true} s'il était présent. */
+    /**
+     * Retire un personnage ; renvoie {@code true} s'il était présent.
+     *
+     * @param c personnage à retirer
+     * @return {@code true} si le personnage était présent
+     */
     public synchronized boolean remove(Character c) {
         return characters.remove(c);
     }
 
-    /** Indique si le personnage est dans la liste. */
+    /**
+     * Indique si le personnage est dans la liste.
+     *
+     * @param c personnage recherché
+     * @return {@code true} si le personnage est présent
+     */
     public synchronized boolean contains(Character c) {
         return characters.contains(c);
     }
 
-    /** Renvoie le nombre de personnages. */
+    /**
+     * Renvoie le nombre de personnages.
+     *
+     * @return nombre de personnages dans la liste
+     */
     public synchronized int size() {
         return characters.size();
     }
@@ -56,7 +78,11 @@ public class CharactersList implements Iterable<Character> {
         characters.clear();
     }
 
-    /** Renvoie une copie non modifiable de la liste. */
+    /**
+     * Renvoie une copie non modifiable de la liste.
+     *
+     * @return copie non modifiable des personnages
+     */
     public synchronized List<Character> getAll() {
         return Collections.unmodifiableList(new ArrayList<>(characters));
     }
@@ -78,7 +104,12 @@ public class CharactersList implements Iterable<Character> {
         return result;
     }
 
-    /** Renvoie une copie triée par le comparateur, sans modifier la liste d'origine. */
+    /**
+     * Renvoie une copie triée par le comparateur, sans modifier la liste d'origine.
+     *
+     * @param comparator comparateur utilisé pour le tri
+     * @return copie triée des personnages
+     */
     public synchronized List<Character> sortBy(Comparator<? super Character> comparator) {
         List<Character> sorted = new ArrayList<>(characters);
         MergeSort.sort(sorted, comparator);
@@ -88,6 +119,8 @@ public class CharactersList implements Iterable<Character> {
     /**
      * Parcourt une copie de la liste : on peut donc la parcourir pendant qu'un autre
      * thread ajoute ou retire des personnages, sans {@code ConcurrentModificationException}.
+     *
+     * @return itérateur sur une copie des personnages
      */
     @Override
     public synchronized Iterator<Character> iterator() {

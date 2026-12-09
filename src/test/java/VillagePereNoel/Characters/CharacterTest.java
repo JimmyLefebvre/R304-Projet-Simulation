@@ -27,6 +27,9 @@ import VillagePereNoel.buildings.ToyShop;
 import VillagePereNoel.exceptions.BuildingFullException;
 import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
+/**
+ * Vérifie les états, déplacements, besoins et types des personnages.
+ */
 class CharacterTest {
 
     private Child child;

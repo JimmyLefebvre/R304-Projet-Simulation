@@ -4,12 +4,24 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Generic top-down merge sort, stable, sorting the list in place. */
+/**
+ * Trie une liste en place par fusion stable.
+ *
+ * <p>Generic top-down merge sort, stable, sorting the list in place.
+ */
 public final class MergeSort {
 
     private MergeSort() {}
 
-    /** Sorts the list in place according to the comparator. */
+    /**
+     * Trie la liste en place selon le comparateur.
+     *
+     * <p>Sorts the list in place according to the comparator.
+     *
+     * @param list liste à trier
+     * @param cmp comparateur définissant l'ordre
+     * @param <T> type des éléments
+     */
     public static <T> void sort(List<T> list, Comparator<? super T> cmp) {
         if (list.size() <= 1) {
             return;
