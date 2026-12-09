@@ -94,15 +94,15 @@ public abstract class Building {
             if (c instanceof Child child) {
                 child.entertain();
             }
-            // TODO(Léna) : réactiver quand LivingSnowman expose updateIndoors(boolean) et hasMelted()
-            // if (c instanceof LivingSnowman snowman) {
-            //     snowman.updateIndoors(isIndoor());
-            //     if (snowman.hasMelted()) {
-            //         it.remove();
-            //         onDeparture(snowman);
-            //         CharactersList.getInstance().remove(snowman);
-            //     }
-            // }
+
+            if (c instanceof LivingSnowman snowman) {
+                snowman.updateIndoors(isIndoor());
+                if (snowman.hasMelted()) {
+                    it.remove();
+                    onDeparture(snowman);
+                    CharactersList.getInstance().remove(snowman);
+                }
+            }
         }
     }
 
