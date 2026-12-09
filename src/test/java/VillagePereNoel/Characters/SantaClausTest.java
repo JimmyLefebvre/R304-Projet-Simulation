@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Vérifie les transferts, l'entretien et le quota d'actions du Père Noël.
+ */
 class SantaClausTest {
 
     private static final int MAX = SantaClaus.MAX_ACTIONS_PER_TURN;

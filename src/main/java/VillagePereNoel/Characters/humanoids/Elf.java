@@ -5,12 +5,23 @@ import VillagePereNoel.Characters.FantasticBeing;
 import VillagePereNoel.buildings.*;
 import VillagePereNoel.exceptions.*;
 
+/**
+ * Lutin humanoïde qui peut travailler, se divertir et pratiquer une activité fantastique.
+ */
 public sealed class Elf extends Character implements Humanoid, Worker, Entertainable, FantasticBeing permits MischiviousElf, PostalElf{
 
     private String sound = "Hihihihi" ;
     private final static int TIME_TO_COMPLETE_WORK = 5 ;
     private int timeWorked = 0 ;
 
+    /**
+     * Crée un lutin avec les caractéristiques communes d'un personnage.
+     *
+     * @param name nom du personnage
+     * @param genre genre du personnage
+     * @param age âge du personnage
+     * @throws IllegalArgumentException si les caractéristiques sont invalides
+     */
     public Elf(String name, Gender genre, int age) {
         super(name, genre, age);
     }
@@ -21,6 +32,12 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
        return this.sound ;
     }
 
+    /**
+     * Pratique une activité fantastique dans un lieu adapté lorsqu'il est assez reposé.
+     *
+     * @throws IllegalStateException si le lutin n'est pas dans une école de magie ou une aire de jeux,
+     *         ou s'il est trop fatigué
+     */
     @Override
     public void behaveFantastically() {
 
@@ -38,6 +55,11 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
 
     }
 
+    /**
+     * Se divertit dans une boutique de jouets ou une aire de jeux s'il a assez d'énergie.
+     *
+     * @throws IllegalStateException si le lieu ou le niveau de fatigue ne permet pas l'activité
+     */
     @Override
     public void entertain() {
         
@@ -55,6 +77,11 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
 
     }
 
+    /**
+     * Commence le travail dans l'atelier si le lutin ne travaille pas déjà et a assez d'énergie.
+     *
+     * @throws IllegalStateException si le lutin n'est pas dans un atelier
+     */
     @Override
     public void work() {
         
@@ -76,6 +103,9 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
 
     }
 
+    /**
+     * Termine le travail lorsque le temps requis est atteint.
+     */
     public void finishWork(){
 
         if(this.timeWorked == TIME_TO_COMPLETE_WORK){
@@ -86,6 +116,9 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
 
     }
 
+    /**
+     * Fait progresser le travail en cours ou le commence lorsque l'énergie suffisante est disponible.
+     */
     public void progressWork() {
 
         if (this.isWorking()) {

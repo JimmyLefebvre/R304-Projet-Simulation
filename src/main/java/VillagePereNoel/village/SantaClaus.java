@@ -20,7 +20,11 @@ public final class SantaClaus {
 
     private SantaClaus() {}
 
-    /** Renvoie l'unique Père Noël. */
+    /**
+     * Renvoie l'unique Père Noël.
+     *
+     * @return instance partagée du Père Noël
+     */
     public static synchronized SantaClaus getInstance() {
         if (instance == null) {
             instance = new SantaClaus();
@@ -32,6 +36,7 @@ public final class SantaClaus {
      * Affiche les caractéristiques d'un bâtiment et des personnages présents.
      *
      * @param building le bâtiment à examiner
+     * @throws IllegalArgumentException si le bâtiment est nul
      * @throws NoActionLeftException si le quota d'actions est épuisé
      */
     public synchronized void examine(Building building) throws NoActionLeftException {
@@ -45,8 +50,10 @@ public final class SantaClaus {
      * Demande l'entretien d'un bâtiment. L'action n'est consommée que si l'entretien réussit.
      *
      * @param building le bâtiment à entretenir
-     * @throws VillageException si le quota est épuisé, ou si le bâtiment n'est pas vide
-     *                          ou pas sale
+     * @throws IllegalArgumentException si le bâtiment est nul
+     * @throws VillageExceptions si une erreur générale du village empêche la demande d'entretien
+     * @throws NoActionLeftException si aucune action n'est disponible
+     * @throws BuildingNotCleanableException si le bâtiment n'est pas vide ou n'est pas sale
      */
     public synchronized void requestMaintenance(Building building) 
     throws VillageExceptions, NoActionLeftException, BuildingNotCleanableException {
@@ -63,8 +70,11 @@ public final class SantaClaus {
      * @param character le personnage à déplacer
      * @param from      le bâtiment où il se trouve
      * @param to        le bâtiment de destination
-     * @throws VillageException si le quota est épuisé, si le personnage n'est plus dans
-     *                          {@code from}, ou si la destination le refuse ou est pleine
+     * @throws IllegalArgumentException si le personnage ou l'un des bâtiments est nul
+     * @throws VillageExceptions si les bâtiments sont identiques ou si le personnage n'est plus dans {@code from}
+     * @throws NoActionLeftException si aucune action n'est disponible
+     * @throws ForbiddenCharacterException si la destination refuse le personnage
+     * @throws BuildingFullException si la destination est pleine
      */
     public synchronized void transfer(Character character, Building from, Building to)
             throws VillageExceptions, NoActionLeftException, ForbiddenCharacterException, BuildingFullException {
@@ -82,7 +92,11 @@ public final class SantaClaus {
         consumeAction();
     }
 
-    /** Renvoie le nombre d'actions restantes avant le prochain intervalle. */
+    /**
+     * Renvoie le nombre d'actions restantes avant le prochain intervalle.
+     *
+     * @return nombre d'actions encore disponibles
+     */
     public synchronized int getActionsLeft() {
         return actionsLeft;
     }

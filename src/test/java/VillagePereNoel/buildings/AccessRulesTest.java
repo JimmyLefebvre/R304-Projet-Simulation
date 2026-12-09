@@ -14,6 +14,9 @@ import VillagePereNoel.Characters.humanoids.PostalElf;
 import VillagePereNoel.Characters.humanoids.XmasFairy;
 import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
+/**
+ * Vérifie les règles d'accès propres à chaque bâtiment du village.
+ */
 class AccessRulesTest {
 
     private final Elf maleElf = new Elf("Jingle", Character.Gender.MALE, 120);

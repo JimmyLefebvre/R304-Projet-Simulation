@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Vérifie les bornes, tirages et validations des fonctions aléatoires.
+ */
 class RandomUtilsTest {
 
     @Test

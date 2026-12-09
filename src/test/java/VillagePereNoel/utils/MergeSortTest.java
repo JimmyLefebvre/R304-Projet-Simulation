@@ -7,6 +7,9 @@ import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Vérifie le tri par fusion, y compris les listes limites et la stabilité.
+ */
 class MergeSortTest {
 
     @Test
