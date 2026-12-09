@@ -6,11 +6,25 @@ import VillagePereNoel.Characters.creatures.Creature;
 import VillagePereNoel.utils.RandomUtils;
 
 import java.util.List;
+/**
+ * Lutin farceur qui choisit une farce et modifie la magie des personnages du village.
+ */
 public final class MischiviousElf extends Elf{
 
+    /**
+     * Farces disponibles pour le lutin farceur.
+     */
     private enum prankType {MAGIC_MILK , SOCK_SOUP , ROLLED_TOILET_PAPER , GOOGLY_EYES , ZIPLINE} ;
     private String sound = "Gnahahahaha" ;
 
+    /**
+     * Crée un lutin farceur avec les caractéristiques communes d'un lutin.
+     *
+     * @param name nom du personnage
+     * @param gender genre du personnage
+     * @param age âge du personnage
+     * @throws IllegalArgumentException si les caractéristiques sont invalides
+     */
     public MischiviousElf(String name, Gender gender, int age) {
 
         super(name, gender, age);
@@ -25,6 +39,11 @@ public final class MischiviousElf extends Elf{
 
     }
 
+    /**
+     * Tire une farce, augmente la magie des humanoïdes qui ne travaillent pas et réduit celle des créatures.
+     *
+     * @return la farce choisie au hasard
+     */
     public prankType PlayPrank(){
 
         List<Humanoid> humanoids = CharactersList.getInstance().filter(Humanoid.class);

@@ -6,12 +6,23 @@ import VillagePereNoel.buildings.MagicSchool;
 import VillagePereNoel.buildings.Playground;
 import VillagePereNoel.buildings.Workshop;
 
+/**
+ * Fée humanoïde capable de travailler et d'effectuer des activités fantastiques.
+ */
 public final class XmasFairy extends Character implements Humanoid, Worker, FantasticBeing {
 
     private String sound = "Twinkle twinkle" ;
     private int timeWorked = 0 ;
     private final static int TIME_TO_COMPLETE_WORK = 5 ;
 
+    /**
+     * Crée une fée de Noël avec les caractéristiques communes d'un personnage.
+     *
+     * @param name nom du personnage
+     * @param gender genre du personnage
+     * @param age âge du personnage
+     * @throws IllegalArgumentException si les caractéristiques sont invalides
+     */
     public XmasFairy(String name, Gender gender, int age) { super(name, gender, age); }
 
     @Override 
@@ -22,6 +33,11 @@ public final class XmasFairy extends Character implements Humanoid, Worker, Fant
 
     }
 
+    /**
+     * Pratique une activité fantastique dans un lieu adapté lorsqu'elle est assez reposée.
+     *
+     * @throws IllegalStateException si le lieu ou le niveau de fatigue ne permet pas l'activité
+     */
     @Override
     public void behaveFantastically() {
 
@@ -37,6 +53,11 @@ public final class XmasFairy extends Character implements Humanoid, Worker, Fant
         }
     }
 
+    /**
+     * Commence le travail dans l'atelier si la fée ne travaille pas déjà et a assez d'énergie.
+     *
+     * @throws IllegalStateException si la fée n'est pas dans un atelier
+     */
    @Override
     public void work() {
         
@@ -58,6 +79,9 @@ public final class XmasFairy extends Character implements Humanoid, Worker, Fant
 
     }
 
+    /**
+     * Termine le travail lorsque le temps requis est atteint.
+     */
     public void finishWork(){
 
         if(this.timeWorked == TIME_TO_COMPLETE_WORK){
@@ -68,6 +92,9 @@ public final class XmasFairy extends Character implements Humanoid, Worker, Fant
 
     }
 
+    /**
+     * Fait progresser le travail en cours ou le commence lorsque l'énergie suffisante est disponible.
+     */
     public void progressWork() {
 
         if (this.isWorking()) {

@@ -1,5 +1,8 @@
 package VillagePereNoel.Characters;
 
+/**
+ * Aliments disponibles dans le village et leur valeur nutritionnelle.
+ */
 public enum Food {
     COOKIE(20),
     HOT_CHOCOLATE(25),
