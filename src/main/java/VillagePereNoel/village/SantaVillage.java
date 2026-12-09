@@ -31,7 +31,6 @@ import VillagePereNoel.buildings.Warehouse;
 import VillagePereNoel.buildings.Workshop;
 import VillagePereNoel.exceptions.BuildingFullException;
 import VillagePereNoel.exceptions.ForbiddenCharacterException;
-import VillagePereNoel.exceptions.VillageException;
 import VillagePereNoel.exceptions.VillageExceptions;
 import VillagePereNoel.utils.RandomUtils;
 
