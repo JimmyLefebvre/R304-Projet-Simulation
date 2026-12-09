@@ -19,6 +19,7 @@ public abstract class Character {
     private int hungerStatus;
     private int xmasMagicStatus;
     private Building position;
+    private String sound ;
 
     public Character(String name, Gender gender, int age) {
 
@@ -145,9 +146,9 @@ public abstract class Character {
 
     }
 
-    public void makeSound(String sound){
+    public String makeSound(){
 
-        System.out.println(sound);
+        return this.sound;
 
     }
 

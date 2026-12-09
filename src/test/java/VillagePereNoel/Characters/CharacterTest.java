@@ -2,16 +2,24 @@ package VillagePereNoel.Characters;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.creatures.Creature;
+import VillagePereNoel.Characters.creatures.LivingSnowman;
+import VillagePereNoel.Characters.creatures.NorthernSpirit;
 import VillagePereNoel.Characters.creatures.Reindeer;
 import VillagePereNoel.Characters.humanoids.Child;
 import VillagePereNoel.Characters.humanoids.Elf;
+import VillagePereNoel.Characters.humanoids.Entertainable;
 import VillagePereNoel.Characters.humanoids.Humanoid;
 import VillagePereNoel.Characters.humanoids.MischiviousElf;
+import VillagePereNoel.Characters.humanoids.PostalElf;
+import VillagePereNoel.Characters.humanoids.Worker;
+import VillagePereNoel.Characters.humanoids.XmasFairy;
 import VillagePereNoel.buildings.Confectionery;
 import VillagePereNoel.buildings.MagicSchool;
 
@@ -148,5 +156,109 @@ class CharacterTest {
                 () -> new Reindeer(null, Gender.MALE, 5));
         assertThrows(IllegalArgumentException.class,
                 () -> new Reindeer("X", Gender.MALE, -1));
+    }
+
+        private static List<Character> allCharacters() {
+        return List.of(
+                new Elf("Buddy", Gender.MALE, 120),
+                new MischiviousElf("Pip", Gender.MALE, 80),
+                new PostalElf("Penny", Gender.FEMALE, 60),
+                new XmasFairy("Stella", Gender.FEMALE, 200),
+                new Child("Tom", Gender.MALE, 8),
+                new Reindeer("Rudolph", Gender.MALE, 5),
+                new NorthernSpirit("Aurora", Gender.FEMALE, 300),
+                new LivingSnowman("Frosty", Gender.MALE, 2));
+    }
+
+    @Test
+    void constructorKeepsItsArguments() {
+        Character c = new Elf("Buddy", Gender.MALE, 120);
+        assertEquals("Buddy", c.getName());
+        assertEquals(Gender.MALE, c.getGender());
+        assertEquals(120, c.getAge());
+    }
+
+    @Test
+    void everyCharacterStartsFedAndRested() {
+        for (Character c : allCharacters()) {
+            String who = c.getClass().getSimpleName();
+            assertEquals(100, c.getHungerStatus(), who);
+            assertEquals(100, c.getTirednessStatus(), who);
+            assertTrue(c.getXmasMagicStatus() >= 0 && c.getXmasMagicStatus() <= 100, who);
+            assertFalse(c.isResting(), who);
+        }
+    }
+
+    @Test
+    void everyCharacterHasANonBlankSound() {
+        for (Character c : allCharacters()) {
+            String sound = c.makeSound();
+            assertTrue(sound != null && !sound.isBlank(),
+                    c.getClass().getSimpleName() + " n'a pas de cri");
+        }
+    }
+
+    @Test
+    void toStringMentionsNameAndClass() {
+        for (Character c : allCharacters()) {
+            String text = c.toString();
+            assertTrue(text.contains(c.getName()), text);
+            assertTrue(text.contains(c.getClass().getSimpleName()), text);
+        }
+    }
+
+    @Test
+    void humanoidsAndCreaturesAreClassifiedCorrectly() {
+        assertTrue(Humanoid.class.isInstance(new Elf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new MischiviousElf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new PostalElf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new XmasFairy("a", Gender.FEMALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new Child("a", Gender.MALE, 1)));
+
+        assertTrue(Creature.class.isInstance(new Reindeer("a", Gender.MALE, 1)));
+        assertTrue(Creature.class.isInstance(new NorthernSpirit("a", Gender.MALE, 1)));
+        assertTrue(Creature.class.isInstance(new LivingSnowman("a", Gender.MALE, 1)));
+
+        assertFalse(Creature.class.isInstance(new Elf("a", Gender.MALE, 1)));
+        assertFalse(Humanoid.class.isInstance(new Reindeer("a", Gender.MALE, 1)));
+    }
+
+    @Test
+    void abilitiesMatchTheSubject() {
+        Character elf = new Elf("a", Gender.MALE, 1);
+        assertTrue(Worker.class.isInstance(elf));
+        assertTrue(Entertainable.class.isInstance(elf));
+        assertTrue(FantasticBeing.class.isInstance(elf));
+
+        assertTrue(Worker.class.isInstance(new PostalElf("a", Gender.MALE, 1)));
+
+        Character fairy = new XmasFairy("a", Gender.FEMALE, 1);
+        assertTrue(Worker.class.isInstance(fairy));
+        assertTrue(FantasticBeing.class.isInstance(fairy));
+
+        assertTrue(Entertainable.class.isInstance(new Child("a", Gender.MALE, 1)));
+        assertTrue(FantasticBeing.class.isInstance(new NorthernSpirit("a", Gender.MALE, 1)));
+        assertTrue(FantasticBeing.class.isInstance(new LivingSnowman("a", Gender.MALE, 1)));
+
+        Character reindeer = new Reindeer("a", Gender.MALE, 1);
+        assertFalse(Worker.class.isInstance(reindeer));
+        assertFalse(Entertainable.class.isInstance(reindeer));
+        assertFalse(FantasticBeing.class.isInstance(reindeer));
+    }
+
+    @Test
+    void subclassesRejectInvalidArguments() {
+        assertThrows(IllegalArgumentException.class, () -> new Elf(null, Gender.MALE, 10));
+        assertThrows(IllegalArgumentException.class, () -> new Child("Tom", Gender.MALE, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Reindeer("", Gender.MALE, 5));
+        assertThrows(IllegalArgumentException.class, () -> new XmasFairy("Stella", null, 5));
+    }
+
+    @Test
+    void instancesDoNotShareTheirState() {
+        Character first = new Reindeer("Rudolph", Gender.MALE, 5);
+        Character second = new Reindeer("Comet", Gender.MALE, 6);
+        first.changeHunger(-40);
+        assertNotEquals(first.getHungerStatus(), second.getHungerStatus());
     }
 }
