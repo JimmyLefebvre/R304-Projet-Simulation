@@ -104,46 +104,12 @@ public abstract class Character {
         return false ;
     }
 
-    public void changeTiredness(int value){
-
-        if(this.tirednessStatus + value < MAX_STAT && this.tirednessStatus + value> MIN_STAT){
-
-            this.tirednessStatus += value ;
-
-        }
-
-        if (this.tirednessStatus + value > MAX_STAT){
-
-            this.tirednessStatus = MAX_STAT ;
-        }
-
-        if (this.tirednessStatus + value < MIN_STAT) {
-
-            this.tirednessStatus = MIN_STAT ;
-            
-        }
-
+    public void changeTiredness(int value) {
+        this.tirednessStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.tirednessStatus + value));
     }
 
-    public void changeHunger(int value){
-
-        if(this.hungerStatus + value < MAX_STAT && this.hungerStatus + value> MIN_STAT){
-
-            this.hungerStatus += value ;
-
-        }
-
-        if (this.hungerStatus + value > MAX_STAT){
-
-            this.hungerStatus = MAX_STAT ;
-        }
-
-        if (this.hungerStatus + value < MIN_STAT) {
-
-            this.hungerStatus = MIN_STAT ;
-            
-        }
-
+    public void changeHunger(int value) {
+        this.hungerStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.hungerStatus + value));
     }
 
     public String makeSound(){

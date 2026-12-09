@@ -73,10 +73,11 @@ class BuildingTest {
     void dormitoryRaisesTirednessInsteadOfLoweringIt() {
         Dormitory dorm = new Dormitory();
         dorm.setOccupantsGender(Character.Gender.MALE);
+        elf.setTirednessStatus(50);
         dorm.welcome(elf);
         dorm.performActivities();
         assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
-        assertEquals(101, elf.getTirednessStatus());
+        assertEquals(51, elf.getTirednessStatus());
     }
 
     @Test
@@ -92,5 +93,15 @@ class BuildingTest {
     @Test
     void emptyBuildingDoesNothing() {
         assertDoesNotThrow(school::performActivities);
+    }
+
+    @Test
+    void activitiesNeverExceedBounds() {
+        elf.setXmasMagicStatus(100);
+        elf.setTirednessStatus(0);
+        school.welcome(elf);
+        school.performActivities();
+        assertEquals(Character.MAX_STAT, elf.getXmasMagicStatus());
+        assertEquals(Character.MIN_STAT, elf.getTirednessStatus());
     }
 }

@@ -261,4 +261,38 @@ class CharacterTest {
         first.changeHunger(-40);
         assertNotEquals(first.getHungerStatus(), second.getHungerStatus());
     }
+
+    @Test
+    void changeHungerAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setHungerStatus(90);
+        c.changeHunger(5);
+        assertEquals(95, c.getHungerStatus());
+    }
+
+    @Test
+    void changeHungerIsClamped() {
+        Character c = newCharacter();
+        c.changeHunger(500);
+        assertEquals(Character.MAX_STAT, c.getHungerStatus());
+        c.changeHunger(-500);
+        assertEquals(Character.MIN_STAT, c.getHungerStatus());
+    }
+
+    @Test
+    void changeTirednessAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setTirednessStatus(90);
+        c.changeTiredness(5);
+        assertEquals(95, c.getTirednessStatus());
+    }
+
+    @Test
+    void changeTirednessIsClamped() {
+        Character c = newCharacter();
+        c.changeTiredness(500);
+        assertEquals(Character.MAX_STAT, c.getTirednessStatus());
+        c.changeTiredness(-500);
+        assertEquals(Character.MIN_STAT, c.getTirednessStatus());
+    }
 }
