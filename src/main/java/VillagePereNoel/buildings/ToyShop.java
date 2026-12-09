@@ -1,38 +1,22 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.humanoids.Humanoid;
 
 public class ToyShop extends Building {
 
     public ToyShop() {
-        
-        super() ;
-        this.setName("Boutique de jouets") ;
-        this.setSurface(60) ;
-        this.setWelcomingCapacity(15) ;
-        this.setPresentCharacters(new ArrayList<Character>()) ;
-    }
-
-    public boolean isAllowed(Character character) {
-        if (character instanceof Humanoid){
-            return true;
-        }
-        return false;
+        super("Boutique de jouets", 60, 15);
     }
 
     @Override
-    public boolean welcome(Character character) {
-        if (this.isAllowed(character)) {
-            return super.welcome(character) ;
-        }
-        return false; 
+    public boolean isAllowed(Character c) {
+        return c instanceof Humanoid;
     }
 
     @Override
-    public void performActivities() {
-        applyActivity(1, -1);
+    protected void onPresence(Character c) {
+        c.increaseMagic(1);
+        c.changeTiredness(-1);
     }
 }

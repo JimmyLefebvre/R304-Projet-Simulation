@@ -7,6 +7,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import VillagePereNoel.exceptions.BuildingFullException;
+import VillagePereNoel.exceptions.ForbiddenCharacterException;
 import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.creatures.Creature;
 import VillagePereNoel.Characters.creatures.LivingSnowman;
@@ -84,7 +86,7 @@ class CharacterTest {
     }
 
     @Test
-    void moveToAcceptedBuildingSetsPosition() {
+    void moveToAcceptedBuildingSetsPosition() throws Exception {
         MagicSchool school = new MagicSchool();
         child.moveTo(school);
         assertSame(school, child.getPosition());
@@ -95,15 +97,34 @@ class CharacterTest {
     void moveToFullBuildingKeepsPosition() {
         MagicSchool school = new MagicSchool();
         school.setWelcomingCapacity(0);
-        child.moveTo(school);
+        assertThrows(BuildingFullException.class, () -> child.moveTo(school));
         assertNull(child.getPosition());
     }
 
     @Test
     void moveToForbiddenBuildingKeepsPosition() {
         Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
-        reindeer.moveTo(new Confectionery());
+        assertThrows(ForbiddenCharacterException.class, () -> reindeer.moveTo(new Confectionery()));
         assertNull(reindeer.getPosition());
+    }
+
+    @Test
+    void moveToLeavesThePreviousBuilding() throws Exception {
+        MagicSchool school = new MagicSchool();
+        Confectionery shop = new Confectionery();
+        child.moveTo(school);
+        child.moveTo(shop);
+        assertEquals(0, school.getNbPresentCharacters());
+        assertEquals(1, shop.getNbPresentCharacters());
+        assertSame(shop, child.getPosition());
+    }
+
+    @Test
+    void moveToSameBuildingDoesNotDuplicate() throws Exception {
+        MagicSchool school = new MagicSchool();
+        child.moveTo(school);
+        child.moveTo(school);
+        assertEquals(1, school.getNbPresentCharacters());
     }
 
     @Test

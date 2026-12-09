@@ -1,22 +1,21 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
 
 public class MagicSchool extends Building {
 
     public MagicSchool() {
-        super();
-        this.setName("École de magie");
-        this.setSurface(150);
-        this.setWelcomingCapacity(20);
-        this.setPresentCharacters(new ArrayList<Character>());
+        super("École de magie", 150, 20);
     }
 
     @Override
-    public void performActivities() {
-        applyActivity(1, -1);
+    public boolean isAllowed(Character c) {
+        return true;
     }
 
+    @Override
+    protected void onPresence(Character c) {
+        c.increaseMagic(1);
+        c.changeTiredness(-1);
+    }
 }

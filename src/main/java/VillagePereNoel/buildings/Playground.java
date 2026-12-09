@@ -1,41 +1,29 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
 
 public class Playground extends Building {
 
-    private boolean open;
-    private int cleaningFrequency;
+    private boolean open = true;
+    private int cleaningFrequency = 2;
 
     public Playground() {
-        
-        super();
-        this.setName("Aire de jeux");
-        this.setSurface(300);
-        this.setWelcomingCapacity(30);
-        this.setPresentCharacters(new ArrayList<Character>());
-        this.open = true;
-        this.cleaningFrequency = 2;
+        super("Aire de jeux", 300, 30);
     }
 
-    public boolean isOpen() {
-        return open;
-    }
+    public boolean isOpen() { return open; }
+    public void setOpen(boolean open) { this.open = open; }
+    public int getCleaningFrequency() { return cleaningFrequency; }
+    public void setCleaningFrequency(int cleaningFrequency) { this.cleaningFrequency = cleaningFrequency; }
 
-    public void setOpen(boolean open) {
-        this.open = open;
-    }
-    public int getCleaningFrequency() {
-        return cleaningFrequency;
-    }
-    public void setCleaningFrequency(int cleaningFrequency) {
-        this.cleaningFrequency = cleaningFrequency;
+    @Override
+    public boolean isAllowed(Character c) {
+        return true;
     }
 
     @Override
-    public void performActivities() {
-        applyActivity(1, -1);
+    protected void onPresence(Character c) {
+        c.increaseMagic(1);
+        c.changeTiredness(-1);
     }
 }

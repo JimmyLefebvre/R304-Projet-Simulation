@@ -10,7 +10,7 @@ package VillagePereNoel.exceptions;
 
 public class NoActionLeftException extends Exception{
 
-    NoActionLeftException(){
+    public NoActionLeftException(){
 
         super("Vous n'avez plus d'action disponibles. La simulation est terminée.");
 
