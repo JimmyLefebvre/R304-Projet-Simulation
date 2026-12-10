@@ -1,16 +1,20 @@
 package VillagePereNoel.ui;
 
+import java.io.IOException;
+
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
 public class App extends Application {
     @Override
-    public void start(Stage stage) {
-        Label l = new Label("Village du Père Noël");
-        Scene s = new Scene(l, 300, 200);
-        stage.setScene(s);
+    public void start(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("main.fxml"));
+        Parent root = loader.load();
+        stage.setTitle("Village du Père Noël");
+        stage.setScene(new Scene(root));
         stage.show();
     }
 
