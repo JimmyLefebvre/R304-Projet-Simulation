@@ -173,7 +173,9 @@ class SantaVillageSimulationTest {
     void startBuildsTheDefaultVillageAndPlaysIt() {
         simulationWith("9\n").start();
 
-        assertEquals(17, CharactersList.getInstance().size());
+        // Une rencontre funèbre peut déjà faire une victime par événement du premier tour.
+        int population = CharactersList.getInstance().size();
+        assertTrue(population <= 17 && population >= 17 - SantaVillageSimulation.EVENTS_PER_TURN);
         assertTrue(captured.toString().contains("=== Village du Père Noël ==="));
     }
 }

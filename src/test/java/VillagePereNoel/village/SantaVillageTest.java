@@ -2,6 +2,7 @@ package VillagePereNoel.village;
 
 import VillagePereNoel.Characters.Character;
 import VillagePereNoel.Characters.CharactersList;
+import VillagePereNoel.Characters.creatures.Creature;
 import VillagePereNoel.buildings.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -157,6 +158,34 @@ class SantaVillageTest {
         for (int i = 0; i < 500; i++) {
             village.applyRandomEvent();
         }
-        assertEquals(17, CharactersList.getInstance().size());
+        // Seuls les humanoïdes peuvent disparaître, dévorés lors de rencontres funèbres.
+        assertEquals(6, CharactersList.getInstance().filter(Creature.class).size());
+        for (Character c : CharactersList.getInstance().getAll()) {
+            assertTrue(c.getPosition().getPresentCharacters().contains(c));
+        }
+    }
+
+    @Test
+    @Timeout(10)
+    void randomEventsMakeSomeCharactersNoisy() {
+        village = SantaVillage.createDefault();
+
+        boolean someoneWasNoisy = false;
+        for (int i = 0; i < 500 && !someoneWasNoisy; i++) {
+            village.applyRandomEvent();
+            someoneWasNoisy = CharactersList.getInstance().getAll().stream().anyMatch(Character::isNoisy);
+        }
+        assertTrue(someoneWasNoisy);
+    }
+
+    @Test
+    @Timeout(10)
+    void randomEventsEndUpTriggeringADeadlyEncounter() {
+        village = SantaVillage.createDefault();
+
+        for (int i = 0; i < 5000 && CharactersList.getInstance().size() == 17; i++) {
+            village.applyRandomEvent();
+        }
+        assertTrue(CharactersList.getInstance().size() < 17);
     }
 }
