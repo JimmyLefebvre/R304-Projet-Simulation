@@ -41,15 +41,14 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
     @Override
     public void behaveFantastically() {
 
-        if ((isIn(MagicSchool.class) || isIn(Playground.class)) && getTirednessStatus() >= 10) {
+        if (!(isIn(MagicSchool.class) || isIn(Playground.class))) {
             
-           this.gainMagicFromActivity();
-           this.changeTiredness(-10); 
-
-        } else {
-
             throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
+        }
+        if (this.getTirednessStatus() >= 10) {
 
+            this.gainMagicFromActivity();
+            this.changeTiredness(-10);
         }
 
 
@@ -60,20 +59,23 @@ public sealed class Elf extends Character implements Humanoid, Worker, Entertain
      *
      * @throws IllegalStateException si le lieu ou le niveau de fatigue ne permet pas l'activité
      */
+        
     @Override
     public void entertain() {
-        
-        
-        if ((isIn(ToyShop.class) || isIn(Playground.class)) && getTirednessStatus() >= 10) {
-            
-           this.gainMagicFromActivity();
-           this.changeTiredness(-10); 
 
-        } else {
+        if (!(this.isIn(ToyShop.class) || this.isIn(Playground.class))) {
 
-            throw new IllegalStateException("Le bâtiment doit être une boutique de jouet ou une aire de jeu.");
+           throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
 
         }
+
+        if (this.getTirednessStatus() >= 10) {
+            
+            this.gainMagicFromActivity();
+            this.changeTiredness(-10);
+        
+        }
+        
 
     }
 

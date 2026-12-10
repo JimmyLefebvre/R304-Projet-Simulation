@@ -30,6 +30,7 @@ public abstract class Character {
     private Building position;
     private String sound ;
     private boolean working ;
+    private boolean noisy ;
 
     /**
      * Crée un personnage avec ses valeurs initiales de faim, fatigue et magie.
@@ -272,4 +273,6 @@ public abstract class Character {
     public void setPosition(Building position) { this.position = position; }
     public boolean getWorking() {return this.working ;}
     public void setWorking(boolean status){this.working = status ;}
+    public boolean isNoisy() { return noisy; }
+    public void setNoisy(boolean noisy) { this.noisy = noisy; }
 }

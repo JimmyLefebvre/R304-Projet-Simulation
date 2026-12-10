@@ -1,0 +1,688 @@
+diff --git a/src/main/java/VillagePereNoel/Characters/Character.java b/src/main/java/VillagePereNoel/Characters/Character.java
+index cc642f1..2e24895 100644
+--- a/src/main/java/VillagePereNoel/Characters/Character.java
++++ b/src/main/java/VillagePereNoel/Characters/Character.java
+@@ -30,6 +30,7 @@ public abstract class Character {
+     private Building position;
+     private String sound ;
+     private boolean working ;
++    private boolean noisy ;
+ 
+     /**
+      * Crée un personnage avec ses valeurs initiales de faim, fatigue et magie.
+@@ -272,4 +273,6 @@ public abstract class Character {
+     public void setPosition(Building position) { this.position = position; }
+     public boolean getWorking() {return this.working ;}
+     public void setWorking(boolean status){this.working = status ;}
++    public boolean isNoisy() { return noisy; }
++    public void setNoisy(boolean noisy) { this.noisy = noisy; }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/VillagePereNoel/Characters/creatures/Werewolf.java b/src/main/java/VillagePereNoel/Characters/creatures/Werewolf.java
+index 547a674..39796eb 100644
+--- a/src/main/java/VillagePereNoel/Characters/creatures/Werewolf.java
++++ b/src/main/java/VillagePereNoel/Characters/creatures/Werewolf.java
+@@ -6,6 +6,9 @@ import VillagePereNoel.Characters.Character;
+  * Créature du village représentant un lycanthrope.
+  */
+ public final class Werewolf extends Character implements Creature {
++
++    private String sound = "Aouuuuuuuh" ;
++
+     /**
+      * Crée un lycanthrope avec les caractéristiques communes d'un personnage.
+      *
+@@ -15,4 +18,9 @@ public final class Werewolf extends Character implements Creature {
+      * @throws IllegalArgumentException si les caractéristiques sont invalides
+      */
+     public Werewolf(String name, Gender gender, int age) { super(name, gender, age); }
++
++    @Override
++    public String makeSound() {
++        return this.sound;
++    }
+ }
+diff --git a/src/main/java/VillagePereNoel/village/DeadlyEncounter.java b/src/main/java/VillagePereNoel/village/DeadlyEncounter.java
+new file mode 100644
+index 0000000..12cd9a4
+--- /dev/null
++++ b/src/main/java/VillagePereNoel/village/DeadlyEncounter.java
+@@ -0,0 +1,34 @@
++package VillagePereNoel.village;
++
++import java.util.List;
++
++import VillagePereNoel.Characters.Character;
++import VillagePereNoel.buildings.Building;
++
++/**
++ * Compte rendu d'une rencontre funèbre : une créature a dévoré un humanoïde.
++ *
++ * @param predator créature qui a attaqué
++ * @param victim humanoïde dévoré
++ * @param place bâtiment où la scène a eu lieu
++ * @param witnesses humanoïdes qui ont assisté à la scène
++ */
++public record DeadlyEncounter(Character predator, Character victim, Building place, List<Character> witnesses) {
++
++    /**
++     * Crée le compte rendu avec une copie non modifiable des témoins.
++     */
++    public DeadlyEncounter {
++        witnesses = List.copyOf(witnesses);
++    }
++
++    /**
++     * Raconte la rencontre en une phrase destinée au joueur.
++     *
++     * @return description de la rencontre
++     */
++    public String describe() {
++        return "Rencontre funèbre (" + place.getName() + ") : " + predator.getName()
++                + " a dévoré " + victim.getName() + " devant " + witnesses.size() + " témoin(s).";
++    }
++}
+diff --git a/src/main/java/VillagePereNoel/village/DeadlyEncounters.java b/src/main/java/VillagePereNoel/village/DeadlyEncounters.java
+new file mode 100644
+index 0000000..80d6aa3
+--- /dev/null
++++ b/src/main/java/VillagePereNoel/village/DeadlyEncounters.java
+@@ -0,0 +1,182 @@
++package VillagePereNoel.village;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.function.DoublePredicate;
++
++import VillagePereNoel.Characters.Character;
++import VillagePereNoel.Characters.CharactersList;
++import VillagePereNoel.Characters.creatures.Creature;
++import VillagePereNoel.Characters.creatures.LivingSnowman;
++import VillagePereNoel.Characters.creatures.NorthernSpirit;
++import VillagePereNoel.Characters.creatures.Reindeer;
++import VillagePereNoel.Characters.creatures.Werewolf;
++import VillagePereNoel.Characters.humanoids.Humanoid;
++import VillagePereNoel.buildings.Building;
++import VillagePereNoel.exceptions.BuildingFullException;
++import VillagePereNoel.exceptions.ForbiddenCharacterException;
++import VillagePereNoel.utils.RandomUtils;
++
++/**
++ * Règles des rencontres funèbres, où une créature peut dévorer un humanoïde du même bâtiment.
++ *
++ * <p>Le risque dépend de la proie (au repos, bruyante ou discrète) et de la créature, les
++ * lycanthropes étant les plus dangereux. Un lycanthrope affamé peut aussi rejoindre des
++ * humanoïdes, à condition que leur bâtiment l'accepte et ne soit pas plein.
++ */
++public class DeadlyEncounters {
++
++    /** Risque d'être dévoré par un lycanthrope quand la proie se repose. */
++    static final double RESTING_RISK = 0.75;
++    /** Risque d'être dévoré par un lycanthrope quand la proie est bruyante. */
++    static final double NOISY_RISK = 0.5;
++    /** Risque d'être dévoré par un lycanthrope quand la proie est éveillée et discrète. */
++    static final double QUIET_RISK = 0.25;
++
++    /** Férocité d'un lycanthrope, qui sert de référence aux autres créatures. */
++    static final double WEREWOLF_FEROCITY = 1.0;
++    /** Férocité des créatures qui n'attaquent qu'exceptionnellement. */
++    static final double OTHER_FEROCITY = 0.2;
++
++    /** Niveau de faim à partir duquel un lycanthrope part en chasse (100 = rassasié). */
++    static final int HUNTING_HUNGER = 80;
++    /** Magie de Noël perdue par chaque humanoïde témoin de la scène. */
++    static final int WITNESS_MAGIC_LOSS = 30;
++
++    private final DoublePredicate chance;
++
++    /**
++     * Crée les rencontres avec les tirages aléatoires de la simulation.
++     */
++    public DeadlyEncounters() {
++        this(RandomUtils::chance);
++    }
++
++    /**
++     * Crée les rencontres avec un tirage choisi, ce qui permet de les tester sans hasard.
++     *
++     * @param chance indique si un événement de probabilité donnée se produit
++     */
++    DeadlyEncounters(DoublePredicate chance) {
++        this.chance = chance;
++    }
++
++    /**
++     * Fait chasser un lycanthrope affamé, puis tente une rencontre dans un des bâtiments où
++     * créatures et humanoïdes se côtoient.
++     *
++     * @param buildings bâtiments du village
++     * @return la rencontre, ou un résultat vide si personne n'a été dévoré
++     */
++    public Optional<DeadlyEncounter> trigger(List<Building> buildings) {
++        sendWerewolfHunting(buildings);
++
++        List<Building> dangerousPlaces = new ArrayList<>();
++        for (Building b : buildings) {
++            if (!occupants(b, Creature.class).isEmpty() && !occupants(b, Humanoid.class).isEmpty()) {
++                dangerousPlaces.add(b);
++            }
++        }
++        if (dangerousPlaces.isEmpty()) {
++            return Optional.empty();
++        }
++
++        Building place = RandomUtils.pick(dangerousPlaces);
++        Character predator = RandomUtils.weightedPick(
++                occupants(place, Creature.class), DeadlyEncounters::ferocity);
++        Character prey = RandomUtils.weightedPick(
++                occupants(place, Humanoid.class), DeadlyEncounters::vulnerability);
++
++        if (!chance.test(risk(predator, prey))) {
++            return Optional.empty();
++        }
++        return Optional.of(devour(predator, prey, place));
++    }
++
++    /**
++     * Calcule la probabilité que la créature dévore la proie lors d'une rencontre.
++     *
++     * @param predator créature qui attaque
++     * @param prey humanoïde visé
++     * @return probabilité entre 0 et 1
++     */
++    static double risk(Character predator, Character prey) {
++        return ferocity(predator) * vulnerability(prey);
++    }
++
++    private static double vulnerability(Character prey) {
++        if (prey.isResting()) {
++            return RESTING_RISK;
++        }
++        return prey.isNoisy() ? NOISY_RISK : QUIET_RISK;
++    }
++
++    private static double ferocity(Character predator) {
++        if (!(predator instanceof Creature creature)) {
++            return 0;
++        }
++        // Creature est scellée : ajouter une espèce oblige à choisir ici sa férocité.
++        return switch (creature) {
++            case Werewolf werewolf -> WEREWOLF_FEROCITY;
++            case Reindeer reindeer -> OTHER_FEROCITY;
++            case LivingSnowman snowman -> OTHER_FEROCITY;
++            case NorthernSpirit spirit -> OTHER_FEROCITY;
++        };
++    }
++
++    /** Envoie un lycanthrope affamé et encore isolé vers des humanoïdes, si un bâtiment l'accepte. */
++    private void sendWerewolfHunting(List<Building> buildings) {
++        List<Character> hunters = new ArrayList<>();
++        List<Building> huntingGrounds = new ArrayList<>();
++        for (Building b : buildings) {
++            if (!occupants(b, Humanoid.class).isEmpty()) {
++                huntingGrounds.add(b);
++                continue;
++            }
++            for (Character wolf : occupants(b, Werewolf.class)) {
++                if (wolf.getHungerStatus() <= HUNTING_HUNGER) {
++                    hunters.add(wolf);
++                }
++            }
++        }
++        if (hunters.isEmpty()) {
++            return;
++        }
++
++        Character hunter = RandomUtils.pick(hunters);
++        huntingGrounds.removeIf(b -> !b.isAllowed(hunter) || b.isFull());
++        if (huntingGrounds.isEmpty()) {
++            return;
++        }
++        try {
++            hunter.moveTo(RandomUtils.pick(huntingGrounds));
++        } catch (ForbiddenCharacterException | BuildingFullException e) {
++            throw new IllegalStateException("Le terrain de chasse venait d'être validé.", e);
++        }
++    }
++
++    /** Retire la proie du village, rassasie la créature et choque les humanoïdes présents. */
++    private DeadlyEncounter devour(Character predator, Character prey, Building place) {
++        place.removeCharacter(prey);
++        prey.setPosition(null);
++        CharactersList.getInstance().remove(prey);
++        predator.changeHunger(Character.MAX_STAT);
++
++        List<Character> witnesses = occupants(place, Humanoid.class);
++        for (Character witness : witnesses) {
++            witness.decreaseMagic(WITNESS_MAGIC_LOSS);
++        }
++        return new DeadlyEncounter(predator, prey, place, witnesses);
++    }
++
++    private static List<Character> occupants(Building building, Class<?> type) {
++        List<Character> result = new ArrayList<>();
++        for (Character c : building.getPresentCharacters()) {
++            if (type.isInstance(c)) {
++                result.add(c);
++            }
++        }
++        return result;
++    }
++}
+diff --git a/src/main/java/VillagePereNoel/village/SantaVillage.java b/src/main/java/VillagePereNoel/village/SantaVillage.java
+index cf85936..31e9288 100644
+--- a/src/main/java/VillagePereNoel/village/SantaVillage.java
++++ b/src/main/java/VillagePereNoel/village/SantaVillage.java
+@@ -48,6 +48,7 @@ public class SantaVillage {
+     private int maxCapacity;
+     private int currentCapacity = 0;
+     private List<Building> buildings;
++    private final DeadlyEncounters deadlyEncounters = new DeadlyEncounters();
+ 
+     /**
+      * Crée un village vide.
+@@ -227,10 +228,17 @@ public class SantaVillage {
+         RandomUtils.pick(warehouses).addFood(pickedFood, 1);
+     }
+ 
++    /** Fait du bruit au hasard ; seuls les derniers personnages entendus restent bruyants. */
+     private void triggerRandomSound() {
+ 
++        for (Character c : CharactersList.getInstance().getAll()) {
++
++            c.setNoisy(false);
++        }
++
+         for (Character c : pickRandomCharacters()) {
+ 
++            c.setNoisy(true);
+             System.out.println(c.getName() + " : " + c.makeSound());
+         }
+     }
+@@ -248,10 +256,17 @@ public class SantaVillage {
+         RandomUtils.pick(pranksters).PlayPrank();
+     }
+ 
++    /** Tente une rencontre funèbre et l'annonce si un humanoïde a été dévoré. */
++    private void triggerDeadlyEncounter() {
++
++        deadlyEncounters.trigger(buildings)
++                .ifPresent(encounter -> System.out.println(encounter.describe()));
++    }
++
+     /** Déclenche un événement aléatoire (ou aucun) dans le village. */
+     public void applyRandomEvent() {
+ 
+-        int number = RandomUtils.between(0, 6);
++        int number = RandomUtils.between(0, 7);
+ 
+         switch (number) {
+ 
+@@ -279,6 +294,10 @@ public class SantaVillage {
+                 this.triggerPranks();
+                 return;
+ 
++            case 6:
++                this.triggerDeadlyEncounter();
++                return;
++
+             default:
+                 return;
+         }
+diff --git a/src/main/java/VillagePereNoel/village/SantaVillageSimulation.java b/src/main/java/VillagePereNoel/village/SantaVillageSimulation.java
+index 0fccf78..a808166 100644
+--- a/src/main/java/VillagePereNoel/village/SantaVillageSimulation.java
++++ b/src/main/java/VillagePereNoel/village/SantaVillageSimulation.java
+@@ -24,7 +24,7 @@ public class SantaVillageSimulation implements Simulation {
+     public enum Outcome { WON, LOST, QUIT }
+ 
+     /** Magie moyenne par personnage à partir de laquelle la partie est gagnée. */
+-    public static final int WIN_AVERAGE_MAGIC = 78;
++    public static final int WIN_AVERAGE_MAGIC = 76;
+     /** Magie moyenne par personnage à partir de laquelle la partie est perdue. */
+     public static final int LOSE_AVERAGE_MAGIC = 25;
+     /** Nombre de tours avant la veille de Noël. */
+diff --git a/src/test/java/VillagePereNoel/village/DeadlyEncountersTest.java b/src/test/java/VillagePereNoel/village/DeadlyEncountersTest.java
+new file mode 100644
+index 0000000..39e9222
+--- /dev/null
++++ b/src/test/java/VillagePereNoel/village/DeadlyEncountersTest.java
+@@ -0,0 +1,273 @@
++package VillagePereNoel.village;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++import VillagePereNoel.Characters.Character;
++import VillagePereNoel.Characters.Character.Gender;
++import VillagePereNoel.Characters.CharactersList;
++import VillagePereNoel.Characters.creatures.LivingSnowman;
++import VillagePereNoel.Characters.creatures.NorthernSpirit;
++import VillagePereNoel.Characters.creatures.Reindeer;
++import VillagePereNoel.Characters.creatures.Werewolf;
++import VillagePereNoel.Characters.humanoids.Child;
++import VillagePereNoel.Characters.humanoids.Elf;
++import VillagePereNoel.buildings.Building;
++import VillagePereNoel.buildings.Dormitory;
++import VillagePereNoel.buildings.Enclosure;
++import VillagePereNoel.buildings.Playground;
++
++/**
++ * Vérifie les rencontres funèbres : risque, conséquences et chasse des lycanthropes.
++ */
++class DeadlyEncountersTest {
++
++    private final DeadlyEncounters alwaysDeadly = new DeadlyEncounters(p -> true);
++    private final DeadlyEncounters neverDeadly = new DeadlyEncounters(p -> false);
++
++    private final Werewolf wolf = new Werewolf("Fenrir", Gender.MALE, 40);
++    private final Reindeer reindeer = new Reindeer("Rudolph", Gender.MALE, 6);
++    private final Elf elf = new Elf("Tom", Gender.MALE, 130);
++    private final Child child = new Child("Lily", Gender.FEMALE, 6);
++
++    private final Playground playground = new Playground();
++    private final Enclosure den = new Enclosure(true);
++    private final Dormitory dormitory = new Dormitory();
++
++    @BeforeEach
++    @AfterEach
++    void clearVillage() {
++        CharactersList.getInstance().clear();
++    }
++
++    private static void place(Character c, Building b) throws Exception {
++        CharactersList.getInstance().add(c);
++        c.moveTo(b);
++    }
++
++    // ---------- risque ----------
++
++    @Test
++    void restingPreyIsMoreAtRiskThanNoisyPreyWhichIsMoreAtRiskThanQuietPrey() {
++        double quiet = DeadlyEncounters.risk(wolf, elf);
++        elf.setNoisy(true);
++        double noisy = DeadlyEncounters.risk(wolf, elf);
++        elf.rest();
++        double resting = DeadlyEncounters.risk(wolf, elf);
++
++        assertTrue(0 < quiet && quiet < noisy && noisy < resting && resting < 1);
++    }
++
++    @Test
++    void werewolvesAreMoreDangerousThanEveryOtherCreature() {
++        List<Character> others = List.of(reindeer,
++                new LivingSnowman("Frosty", Gender.MALE, 3),
++                new NorthernSpirit("Boreas", Gender.MALE, 900));
++
++        for (Character other : others) {
++            double risk = DeadlyEncounters.risk(other, elf);
++            assertTrue(risk > 0 && risk < DeadlyEncounters.risk(wolf, elf));
++        }
++    }
++
++    @Test
++    void humanoidsNeverDevourAnyone() {
++        assertEquals(0.0, DeadlyEncounters.risk(child, elf));
++    }
++
++    @Test
++    void theDrawUsesTheRiskOfTheChosenPair() throws Exception {
++        place(wolf, playground);
++        place(elf, playground);
++        elf.setNoisy(true);
++        List<Double> draws = new ArrayList<>();
++
++        new DeadlyEncounters(p -> {
++            draws.add(p);
++            return false;
++        }).trigger(List.of(playground));
++
++        assertEquals(List.of(DeadlyEncounters.risk(wolf, elf)), draws);
++    }
++
++    // ---------- conséquences ----------
++
++    @Test
++    void theVictimLeavesTheBuildingAndTheVillage() throws Exception {
++        place(wolf, playground);
++        place(elf, playground);
++
++        DeadlyEncounter encounter = alwaysDeadly.trigger(List.of(playground)).orElseThrow();
++
++        assertSame(wolf, encounter.predator());
++        assertSame(elf, encounter.victim());
++        assertSame(playground, encounter.place());
++        assertTrue(encounter.witnesses().isEmpty());
++        assertFalse(playground.getPresentCharacters().contains(elf));
++        assertFalse(CharactersList.getInstance().contains(elf));
++        assertNull(elf.getPosition());
++        assertTrue(CharactersList.getInstance().contains(wolf));
++    }
++
++    @Test
++    void thePredatorIsFedByItsVictim() throws Exception {
++        wolf.setHungerStatus(10);
++        place(wolf, playground);
++        place(elf, playground);
++
++        alwaysDeadly.trigger(List.of(playground));
++
++        assertEquals(Character.MAX_STAT, wolf.getHungerStatus());
++    }
++
++    @Test
++    void onlyHumanoidsInTheSameBuildingAreShocked() throws Exception {
++        Elf farAway = new Elf("Pip", Gender.MALE, 90);
++        place(wolf, playground);
++        place(reindeer, playground);
++        place(elf, playground);
++        place(child, playground);
++        place(farAway, dormitory);
++
++        DeadlyEncounter encounter = alwaysDeadly.trigger(List.of(playground, dormitory)).orElseThrow();
++
++        Character survivor = encounter.victim() == elf ? child : elf;
++        assertEquals(List.of(survivor), encounter.witnesses());
++        assertEquals(Character.INITIAL_MAGIC - DeadlyEncounters.WITNESS_MAGIC_LOSS, survivor.getXmasMagicStatus());
++        assertEquals(Character.INITIAL_MAGIC, farAway.getXmasMagicStatus());
++        assertEquals(Character.INITIAL_MAGIC, wolf.getXmasMagicStatus());
++        assertEquals(Character.INITIAL_MAGIC, reindeer.getXmasMagicStatus());
++    }
++
++    @Test
++    void aRestingHumanoidCanBeDevouredInAnOpenEnclosure() throws Exception {
++        place(wolf, den);
++        place(elf, den);
++        assertTrue(elf.isResting());
++
++        assertSame(elf, alwaysDeadly.trigger(List.of(den)).orElseThrow().victim());
++    }
++
++    @Test
++    void nothingHappensWhenTheDrawFails() throws Exception {
++        place(wolf, playground);
++        place(elf, playground);
++        place(child, playground);
++
++        assertEquals(Optional.empty(), neverDeadly.trigger(List.of(playground)));
++
++        assertEquals(3, playground.getNbPresentCharacters());
++        assertEquals(3, CharactersList.getInstance().size());
++        assertEquals(Character.INITIAL_MAGIC, child.getXmasMagicStatus());
++    }
++
++    // ---------- situations sans danger ----------
++
++    @Test
++    void anEmptyVillageIsSafe() {
++        assertTrue(alwaysDeadly.trigger(List.of()).isEmpty());
++        assertTrue(alwaysDeadly.trigger(List.of(playground, den)).isEmpty());
++    }
++
++    @Test
++    void creaturesNeverDevourEachOther() throws Exception {
++        place(wolf, playground);
++        place(reindeer, playground);
++
++        assertTrue(alwaysDeadly.trigger(List.of(playground)).isEmpty());
++        assertEquals(2, playground.getNbPresentCharacters());
++    }
++
++    // ---------- chasse des lycanthropes ----------
++
++    @Test
++    void werewolvesHowl() {
++        assertFalse(wolf.makeSound().isBlank());
++    }
++
++    @Test
++    void aHungryWerewolfJoinsHumanoidsAndCanDevourThem() throws Exception {
++        wolf.setHungerStatus(DeadlyEncounters.HUNTING_HUNGER);
++        place(wolf, den);
++        place(elf, playground);
++
++        assertTrue(alwaysDeadly.trigger(List.of(den, playground)).isPresent());
++
++        assertSame(playground, wolf.getPosition());
++        assertEquals(0, den.getNbPresentCharacters());
++    }
++
++    @Test
++    void aWellFedWerewolfStaysInItsDen() throws Exception {
++        wolf.setHungerStatus(DeadlyEncounters.HUNTING_HUNGER + 1);
++        place(wolf, den);
++        place(elf, playground);
++
++        assertTrue(alwaysDeadly.trigger(List.of(den, playground)).isEmpty());
++        assertSame(den, wolf.getPosition());
++    }
++
++    @Test
++    void aWerewolfCannotEnterADormitory() throws Exception {
++        wolf.setHungerStatus(0);
++        place(wolf, den);
++        place(elf, dormitory);
++
++        assertTrue(alwaysDeadly.trigger(List.of(den, dormitory)).isEmpty());
++        assertSame(den, wolf.getPosition());
++    }
++
++    @Test
++    void aWerewolfCannotEnterAFullBuilding() throws Exception {
++        playground.setWelcomingCapacity(1);
++        wolf.setHungerStatus(0);
++        place(wolf, den);
++        place(elf, playground);
++
++        assertTrue(alwaysDeadly.trigger(List.of(den, playground)).isEmpty());
++        assertSame(den, wolf.getPosition());
++    }
++
++    @Test
++    void otherHungryCreaturesDoNotHunt() throws Exception {
++        reindeer.setHungerStatus(0);
++        place(reindeer, den);
++        place(elf, playground);
++
++        assertTrue(alwaysDeadly.trigger(List.of(den, playground)).isEmpty());
++        assertSame(den, reindeer.getPosition());
++    }
++
++    // ---------- compte rendu ----------
++
++    @Test
++    void theReportNamesThePlaceThePredatorAndTheVictim() {
++        String text = new DeadlyEncounter(wolf, elf, playground, List.of(child)).describe();
++
++        assertTrue(text.contains("Aire de jeux"));
++        assertTrue(text.contains("Fenrir a dévoré Tom"));
++        assertTrue(text.contains("1 témoin(s)"));
++    }
++
++    @Test
++    void theReportKeepsItsOwnListOfWitnesses() {
++        List<Character> witnesses = new ArrayList<>(List.of(child));
++        DeadlyEncounter encounter = new DeadlyEncounter(wolf, elf, playground, witnesses);
++        witnesses.clear();
++
++        assertEquals(List.of(child), encounter.witnesses());
++        assertThrows(UnsupportedOperationException.class, () -> encounter.witnesses().clear());
++    }
++}
+diff --git a/src/test/java/VillagePereNoel/village/SantaVillageSimulationTest.java b/src/test/java/VillagePereNoel/village/SantaVillageSimulationTest.java
+index 839f0bc..bd904ad 100644
+--- a/src/test/java/VillagePereNoel/village/SantaVillageSimulationTest.java
++++ b/src/test/java/VillagePereNoel/village/SantaVillageSimulationTest.java
+@@ -173,7 +173,9 @@ class SantaVillageSimulationTest {
+     void startBuildsTheDefaultVillageAndPlaysIt() {
+         simulationWith("9\n").start();
+ 
+-        assertEquals(17, CharactersList.getInstance().size());
++        // Une rencontre funèbre peut déjà faire une victime par événement du premier tour.
++        int population = CharactersList.getInstance().size();
++        assertTrue(population <= 17 && population >= 17 - SantaVillageSimulation.EVENTS_PER_TURN);
+         assertTrue(captured.toString().contains("=== Village du Père Noël ==="));
+     }
+ }
+diff --git a/src/test/java/VillagePereNoel/village/SantaVillageTest.java b/src/test/java/VillagePereNoel/village/SantaVillageTest.java
+index 5f38638..9682ada 100644
+--- a/src/test/java/VillagePereNoel/village/SantaVillageTest.java
++++ b/src/test/java/VillagePereNoel/village/SantaVillageTest.java
+@@ -2,6 +2,7 @@ package VillagePereNoel.village;
+ 
+ import VillagePereNoel.Characters.Character;
+ import VillagePereNoel.Characters.CharactersList;
++import VillagePereNoel.Characters.creatures.Creature;
+ import VillagePereNoel.buildings.*;
+ import org.junit.jupiter.api.BeforeEach;
+ import org.junit.jupiter.api.Test;
+@@ -157,6 +158,34 @@ class SantaVillageTest {
+         for (int i = 0; i < 500; i++) {
+             village.applyRandomEvent();
+         }
+-        assertEquals(17, CharactersList.getInstance().size());
++        // Seuls les humanoïdes peuvent disparaître, dévorés lors de rencontres funèbres.
++        assertEquals(6, CharactersList.getInstance().filter(Creature.class).size());
++        for (Character c : CharactersList.getInstance().getAll()) {
++            assertTrue(c.getPosition().getPresentCharacters().contains(c));
++        }
++    }
++
++    @Test
++    @Timeout(10)
++    void randomEventsMakeSomeCharactersNoisy() {
++        village = SantaVillage.createDefault();
++
++        boolean someoneWasNoisy = false;
++        for (int i = 0; i < 500 && !someoneWasNoisy; i++) {
++            village.applyRandomEvent();
++            someoneWasNoisy = CharactersList.getInstance().getAll().stream().anyMatch(Character::isNoisy);
++        }
++        assertTrue(someoneWasNoisy);
++    }
++
++    @Test
++    @Timeout(10)
++    void randomEventsEndUpTriggeringADeadlyEncounter() {
++        village = SantaVillage.createDefault();
++
++        for (int i = 0; i < 5000 && CharactersList.getInstance().size() == 17; i++) {
++            village.applyRandomEvent();
++        }
++        assertTrue(CharactersList.getInstance().size() < 17);
+     }
+ }
+\ No newline at end of file
