@@ -14,7 +14,6 @@ réalisée pour la ressource R3.04 Qualité de développement, BUT Informatique,
 - Dépôt : https://github.com/JimmyLefebvre/R304-Projet-Simulation
 - Javadoc : https://jimmylefebvre.github.io/R304-Projet-Simulation/
 - Pipeline GitLab : https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/-/pipelines
-- Gestion de projet : [lien GitHub Projects / Issues à compléter]
  
 ## Prérequis
  
