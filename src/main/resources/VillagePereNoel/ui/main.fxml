@@ -1,20 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="VillagePereNoel.ui.MainController"
-      alignment="CENTER" spacing="10"
-      prefWidth="900" prefHeight="800">
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="VillagePereNoel.ui.MainController"
+            stylesheets="@style.css"
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            prefWidth="900" prefHeight="700">
 
-    <Label text="Village du Père Noël"/>
-    <Label fx:id="buildingInfo"/>
-    <Label text="Administration"/>
-    <Button text="Tour de l'horloge" onAction="#showClockTower"/>
-    <Button text="Maison du Père Noël" onAction="#showSantaHouse"/>
-    <Label text="Reste du village"/>
-    <Button text="Précédent" onAction="#showPrevious"/>
-    <Button text="Suivant" onAction="#showNext"/>
-</VBox>
+    <VBox styleClass="root-pane" alignment="TOP_CENTER" spacing="10">
+
+        <Label text="Village du Père Noël" styleClass="title"/>
+        <Button text="Relancer la simulation" onAction="#restart" styleClass="restart"/>
+        <Label fx:id="statusLabel" styleClass="status" wrapText="true" maxWidth="860" minHeight="-Infinity"/>
+        <Label fx:id="buildingInfo" styleClass="info" wrapText="true" maxWidth="860" minHeight="-Infinity"/>
+
+        <Label text="Actions du Père Noël" styleClass="section"/>
+        <Label fx:id="messageLabel" styleClass="message" wrapText="true" maxWidth="860" minHeight="-Infinity"/>
+        <Button text="Nettoyer ce bâtiment" onAction="#cleanCurrent"/>
+        <ComboBox fx:id="characterBox" promptText="Personnage à déplacer" prefWidth="420"/>
+        <ComboBox fx:id="destinationBox" promptText="Destination" prefWidth="420"/>
+        <Button text="Transférer" onAction="#transfer"/>
+
+        <Label text="Administration" styleClass="section"/>
+        <Button text="Tour de l'horloge" onAction="#showClockTower"/>
+        <Button text="Maison du Père Noël" onAction="#showSantaHouse"/>
+
+        <Label text="Reste du village" styleClass="section"/>
+        <Button text="Précédent" onAction="#showPrevious"/>
+        <Button text="Suivant" onAction="#showNext"/>
+    </VBox>
+</ScrollPane>

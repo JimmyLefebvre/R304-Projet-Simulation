@@ -42,4 +42,4 @@ javadoc:
   artifacts:
     expire_in: 30 days
     paths:
-      - target/site/apidocs/
+      - target/reports/apidocs/

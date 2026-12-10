@@ -1,0 +1,2513 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.github/
+  workflows/
+    ci.yml
+    javadoc.yml
+src/
+  main/
+    java/
+      VillagePereNoel/
+        buildings/
+          Building.java
+          ClockTower.java
+          Confectionery.java
+          Dormitory.java
+          Enclosure.java
+          MagicSchool.java
+          Playground.java
+          PostOffice.java
+          SantaClausHouse.java
+          ToyShop.java
+          Warehouse.java
+          Workshop.java
+        Characters/
+          creatures/
+            Creature.java
+            LivingSnowman.java
+            NorthernSpirit.java
+            Reindeer.java
+            Werewolf.java
+          humanoids/
+            Child.java
+            Elf.java
+            Entertainable.java
+            Humanoid.java
+            MischiviousElf.java
+            PostalElf.java
+            Worker.java
+            XmasFairy.java
+          Character.java
+          CharactersList.java
+          FantasticBeing.java
+          Food.java
+        exceptions/
+          BuildingFullException.java
+          BuildingNotCleanableException.java
+          ForbiddenCharacterException.java
+          NoActionLeftException.java
+          VillageExceptions.java
+        utils/
+          MergeSort.java
+          RandomUtils.java
+  test/
+    java/
+      VillagePereNoel/
+        buildings/
+          AccessRulesTest.java
+          BuildingTest.java
+          NoGuestBuildingsTest.java
+          PlaygroundTest.java
+        Characters/
+          CharactersListTest.java
+          CharacterTest.java
+          ElfTest.java
+        utils/
+          MergeSortTest.java
+          RandomUtilsTest.java
+.gitignore
+.gitlab-ci.yml
+pom.xml
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".github/workflows/ci.yml">
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - run: mvn --batch-mode --no-transfer-progress verify javadoc:javadoc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            target/site/jacoco/
+            target/surefire-reports/
+          retention-days: 14
+
+  sync-gitlab:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-gitlab
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          git remote add gitlab https://oauth2:${GITLAB_TOKEN}@gitlab.com/JimmyLefebvre/R304-Projet-Simulation.git
+          git push gitlab --all --force
+          git push gitlab --tags --force
+</file>
+
+<file path=".github/workflows/javadoc.yml">
+name: Build and Deploy Javadoc
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Generate Javadoc
+        run: mvn javadoc:javadoc
+
+      - name: Upload Javadoc artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/reports/apidocs
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Building.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public abstract class Building {
+
+    public enum Cleanliness { bad, correct, good }
+
+    private String name;
+    private int surface;
+    private int welcomingCapacity;
+    private Cleanliness cleanlinessLevel = Cleanliness.good;
+    private ArrayList<Character> presentCharacters = new ArrayList<>();
+
+    
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getSurface() {
+        return surface;
+    }
+
+    public void setSurface(int surface) {
+        this.surface = surface;
+    }
+
+    public int getWelcomingCapacity() {
+        return welcomingCapacity;
+    }
+
+    public void setWelcomingCapacity(int welcomingCapacity) {
+        this.welcomingCapacity = welcomingCapacity;
+    }
+
+    public Cleanliness getCleanlinessLevel() { 
+        return cleanlinessLevel; 
+    }
+
+    public void setCleanlinessLevel(Cleanliness cleanlinessLevel) {
+        this.cleanlinessLevel = cleanlinessLevel;
+    }
+
+    public int getNbPresentCharacters() { 
+        return presentCharacters.size(); 
+    }
+
+    public ArrayList<Character> getPresentCharacters() {
+        return presentCharacters;
+    }
+
+    public void setPresentCharacters(ArrayList<Character> presentCharacters) {
+        this.presentCharacters = presentCharacters;
+    }
+
+    @Override
+    public String toString() {
+        return "Batiment [name=" + name + ", surface=" + surface + ", welcomingCapacity=" + welcomingCapacity
+                + ", clealinessLevel=" + cleanlinessLevel + ", nbPresentCharacters=" + getNbPresentCharacters()
+                + ", presentCharacters=" + presentCharacters + "]";
+    }
+
+    public boolean welcome(Character character) {
+        if (presentCharacters.size() < welcomingCapacity) {
+            presentCharacters.add(character);
+            return true;
+        }
+        System.out.println("Le bâtiment a atteint sa capacité maximale d'accueil");
+        return false;
+    }
+
+    protected void applyActivity(int magic, int tiredness) {
+        for (Character c : presentCharacters) {
+            c.increaseMagic(magic);
+            c.changeTiredness(tiredness);
+        }
+    }
+
+    public void performActivities() {}
+
+    public void clean() {
+        if (presentCharacters.isEmpty() && cleanlinessLevel == Cleanliness.bad) {
+            cleanlinessLevel = Cleanliness.good;
+        } else {
+            System.out.println("Le batiment doit être vide et sale pour être entretenu");
+        }
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/ClockTower.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public class ClockTower extends Building {
+
+    private static ClockTower instance ;
+    private int totalChristmasMagic ;
+
+    private ClockTower() {
+        super() ;
+        this.setName("Tour de l'horloge") ;
+        this.setSurface(40) ;
+        this.setWelcomingCapacity(0) ;
+        this.totalChristmasMagic = 0 ;
+    }
+
+    public static ClockTower getInstance() {
+        if (instance == null) {
+            instance = new ClockTower() ;
+        }
+        return instance ;
+    }
+
+    public int getTotalChristmasMagic() {
+        return totalChristmasMagic ;
+    }
+
+    public void setTotalChristmasMagic(int totalChristmasMagic) {
+        this.totalChristmasMagic = totalChristmasMagic ;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        System.out.println("La tour de l'horloge n'accueille aucun personnage") ;
+        return false ;
+    }
+
+
+    public int calculateTotalChristmasMagic(ArrayList<Building> batiments) {
+        return totalChristmasMagic ;
+    }
+
+    public String getTime() {
+        return null ;
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Confectionery.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Humanoid;
+
+public class Confectionery extends Building {
+    
+    public Confectionery() {
+        super();
+        this.setName("Confiserie") ;
+        this.setSurface(50) ;
+        this.setWelcomingCapacity(10) ;
+        this.setPresentCharacters(new ArrayList<Character>()) ;
+    }
+
+    public boolean isAllowed(Character character) {
+        if (character instanceof Humanoid) {
+            return(true);
+        }
+        return false;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false;
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Dormitory.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Humanoid;
+
+public class Dormitory extends Building {
+
+    public Dormitory() {
+        super();
+        this.setName("Chalet dortoir");
+        this.setSurface(60);
+        this.setWelcomingCapacity(8);
+        this.setPresentCharacters(new ArrayList<Character>());
+        this.occupantsGender = null;
+    }
+
+    private Character.Gender occupantsGender;
+    
+    public Character.Gender getOccupantsGender() { 
+        return occupantsGender; 
+    }
+    public void setOccupantsGender(Character.Gender g) { 
+        this.occupantsGender = g; 
+    }
+
+    public boolean isAllowed(Character c) {
+        return c instanceof Humanoid && c.getGender() == occupantsGender;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false;
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, 1);
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Enclosure.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.creatures.Creature;
+
+public class Enclosure extends Building {
+    private boolean open ;
+
+    public Enclosure() {
+        this(false) ;
+    }
+
+    public Enclosure(boolean open) {
+        super() ;
+        this.setName("Enclos") ;
+        this.setSurface(200) ;
+        this.setWelcomingCapacity(10) ;
+        this.setPresentCharacters(new ArrayList<Character>()) ;
+        this.open = open ;
+        this.creatureType = null ;
+    }
+
+    public boolean isOpen() {
+        return open ;
+    }
+
+    public void setOpen(boolean open) {
+        this.open = open ;
+    }
+    public Class<? extends Creature> getCreatureType() {
+        return creatureType;
+    }
+
+    public void setCreatureType(Class<? extends Creature> creatureType) {
+        this.creatureType = creatureType;
+    }
+
+    private Class<? extends Creature> creatureType;
+
+    public boolean isAllowed(Character c) {
+    return creatureType != null && creatureType.isInstance(c);
+}
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false;
+        
+    }
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/MagicSchool.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public class MagicSchool extends Building {
+
+    public MagicSchool() {
+        super();
+        this.setName("École de magie");
+        this.setSurface(150);
+        this.setWelcomingCapacity(20);
+        this.setPresentCharacters(new ArrayList<Character>());
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Playground.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public class Playground extends Building {
+
+    private boolean open;
+    private int cleaningFrequency;
+
+    public Playground() {
+        
+        super();
+        this.setName("Aire de jeux");
+        this.setSurface(300);
+        this.setWelcomingCapacity(30);
+        this.setPresentCharacters(new ArrayList<Character>());
+        this.open = true;
+        this.cleaningFrequency = 2;
+    }
+
+    public boolean isOpen() {
+        return open;
+    }
+
+    public void setOpen(boolean open) {
+        this.open = open;
+    }
+    public int getCleaningFrequency() {
+        return cleaningFrequency;
+    }
+    public void setCleaningFrequency(int cleaningFrequency) {
+        this.cleaningFrequency = cleaningFrequency;
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/PostOffice.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+
+public class PostOffice extends Building {
+
+    public PostOffice() {
+        super() ;
+        this.setName("Bureau de poste");
+        this.setSurface(70);
+        this.setWelcomingCapacity(6);
+        this.setPresentCharacters(new ArrayList<Character>());
+    }
+
+    public boolean isAllowed(Character character) {
+        return false ;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false;
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/SantaClausHouse.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+
+public class SantaClausHouse extends Building {
+
+    private static SantaClausHouse instance;
+
+    private SantaClausHouse() {
+        super();
+        this.setName("Maison du Père Noël");
+        this.setSurface(120);
+        this.setWelcomingCapacity(0);
+    }
+
+    public static SantaClausHouse getInstance() {
+        if (instance == null) {
+            instance = new SantaClausHouse();
+        }
+        return instance;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        System.out.println("La maison du Père Noël n'accueille aucun personnage");
+        return false;
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/ToyShop.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Humanoid;
+
+public class ToyShop extends Building {
+
+    public ToyShop() {
+        
+        super() ;
+        this.setName("Boutique de jouets") ;
+        this.setSurface(60) ;
+        this.setWelcomingCapacity(15) ;
+        this.setPresentCharacters(new ArrayList<Character>()) ;
+    }
+
+    public boolean isAllowed(Character character) {
+        if (character instanceof Humanoid){
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false; 
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Warehouse.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import VillagePereNoel.Characters.Character;
+
+public class Warehouse extends Building {
+
+    private HashMap<String, Integer> stock ;
+    private int maxQuantityPerFood ;
+
+    public Warehouse() {
+        super();
+        this.setName("Réserve");
+        this.setSurface(100);
+        this.setWelcomingCapacity(0);
+        this.stock = new HashMap<String, Integer>();
+        this.maxQuantityPerFood = 50;
+    }
+
+    public HashMap<String, Integer> getStock() {
+        return stock;
+    }
+    public void setStock(HashMap<String, Integer> stock) {
+        this.stock = stock;
+    }
+    public int getMaxQuantityPerFood() {
+        return maxQuantityPerFood ;
+    }
+    public void setMaxQuantityPerFood(int maxQuantityPerFood) {
+        this.maxQuantityPerFood = maxQuantityPerFood;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        System.out.println("La réserve n'accueille aucun personnage");
+        return false ;
+    }
+
+    @Override
+    public void clean() {
+        System.out.println("La réserve ne nécessite pas d'entretien");
+    }
+
+    public int addFood(String food, int quantity) {
+        return 0;
+    }
+
+    public int removeFood(String food, int quantity) {
+        return 0;
+    }
+
+    public int getQuantity(String food) {
+        return 0;
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/buildings/Workshop.java">
+package VillagePereNoel.buildings;
+
+import java.util.ArrayList;
+
+import VillagePereNoel.Characters.Character;
+
+public class Workshop extends Building {
+
+    public Workshop() {
+        super();
+        this.setName("Atelier de fabrication");
+        this.setSurface(80);
+        this.setWelcomingCapacity(12);
+        this.setPresentCharacters(new ArrayList<Character>());
+    }
+
+    public boolean isAllowed(Character character) {
+        return false;
+    }
+
+    @Override
+    public boolean welcome(Character character) {
+        if (this.isAllowed(character)) {
+            return super.welcome(character) ;
+        }
+        return false; 
+    }
+
+    @Override
+    public void performActivities() {
+        applyActivity(1, -1);
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/creatures/Creature.java">
+package VillagePereNoel.Characters.creatures;
+
+import VillagePereNoel.Characters.Character;
+
+public sealed interface Creature permits Reindeer, Werewolf, LivingSnowman, NorthernSpirit{
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/creatures/LivingSnowman.java">
+package VillagePereNoel.Characters.creatures;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.FantasticBeing;
+
+public final class LivingSnowman extends Character implements Creature, FantasticBeing {
+
+    private String sound = "Crcrcrcr" ;
+
+    public LivingSnowman(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+
+    @Override
+    public void behaveFantastically() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'behaveFantastically'");
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/creatures/NorthernSpirit.java">
+package VillagePereNoel.Characters.creatures;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.FantasticBeing;
+
+public final class NorthernSpirit extends Character implements Creature, FantasticBeing {
+
+    private String sound = "Woooooooshhhhh" ;
+
+    public NorthernSpirit(String name, Gender gender, int age) { super(name, gender, age); }
+
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+
+
+    @Override
+    public void behaveFantastically() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'behaveFantastically'");
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/creatures/Reindeer.java">
+package VillagePereNoel.Characters.creatures;
+
+import VillagePereNoel.Characters.Character;
+
+public final class Reindeer extends Character implements Creature{
+
+    private String sound = "Meuhhhhhhhh" ;
+
+    public Reindeer(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/creatures/Werewolf.java">
+package VillagePereNoel.Characters.creatures;
+
+import VillagePereNoel.Characters.Character;
+
+public final class Werewolf extends Character implements Creature {
+    public Werewolf(String name, Gender gender, int age) { super(name, gender, age); }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/Child.java">
+package VillagePereNoel.Characters.humanoids;
+
+import VillagePereNoel.Characters.Character;
+
+public final class Child extends Character implements Humanoid, Entertainable {
+
+    private String sound = "Hahahahaha" ;
+
+    public Child(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+
+    @Override
+    public void entertain() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'entertain'");
+    }
+
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/Elf.java">
+package VillagePereNoel.Characters.humanoids;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.FantasticBeing;
+
+public sealed class Elf extends Character implements Humanoid, Worker, Entertainable, FantasticBeing permits MischiviousElf, PostalElf{
+
+    private String sound = "Hihihihi" ;
+
+    public Elf(String name, Gender genre, int age) {
+        super(name, genre, age);
+    }
+
+    @Override
+    public String makeSound() {
+
+       return this.sound ;
+    }
+
+    @Override
+    public void behaveFantastically() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'behaveFantastically'");
+    }
+
+    @Override
+    public void entertain() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'entertain'");
+    }
+
+    @Override
+    public void work() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'work'");
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/Entertainable.java">
+package VillagePereNoel.Characters.humanoids;
+/**
+ *
+ * Interface des personages qui peuvent être divertis.
+ *
+ * <p>Donnée aux humanoids de type enfants visiteurs ({@code Child}) et les lutins({@code Elf}).
+ */
+public interface Entertainable {
+
+/**
+ *Divertit un personnage de qui peut être divertit.
+ *
+ * <p>Le fait de se divertir augmente la magie de Noël du personnage. 
+ *
+ * 
+ */
+    public void entertain() ;
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/Humanoid.java">
+package VillagePereNoel.Characters.humanoids;
+
+import VillagePereNoel.Characters.Character;
+
+public sealed interface Humanoid permits Elf, XmasFairy, Child  {
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/MischiviousElf.java">
+package VillagePereNoel.Characters.humanoids;
+
+import VillagePereNoel.Characters.Character;
+
+
+public final class MischiviousElf extends Elf{
+
+    private enum prankTypes {} ;
+    private String sound = "Gnahahahaha" ;
+
+    public MischiviousElf(String name, Gender gender, int age) {
+
+        super(name, gender, age);
+       
+    }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/PostalElf.java">
+package VillagePereNoel.Characters.humanoids;
+
+public final class PostalElf extends Elf {
+
+    private String sound = "Votre courrier est là" ;
+
+    public PostalElf(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound ;
+
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/Worker.java">
+package VillagePereNoel.Characters.humanoids;
+
+/**
+ *
+ * Interface des personages Travailleurs.
+ *
+ * <p>Donnée aux humanoids de type lutins ({@code Elf}), elfes postiers({@code PostalElf}) et fées de Noël ({@code XmasFairy}).
+ */
+
+public interface Worker {
+
+/**
+ * Fait travailler un personnage de type travailleur
+ *
+ * <p>Une personnage qui n'a pas fini de travaillé ou qui n'a plus assez d'énergie ne peut pas travailler à nouveau.
+ * De plus chaque travail effectué fait gagner de la magie au personnage.
+ *
+ * 
+ */
+    public void work() ;
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/humanoids/XmasFairy.java">
+package VillagePereNoel.Characters.humanoids;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.FantasticBeing;
+
+public final class XmasFairy extends Character implements Humanoid, Worker, FantasticBeing {
+
+    private String sound = "Twinkle twinkle" ;
+
+    public XmasFairy(String name, Gender gender, int age) { super(name, gender, age); }
+
+    @Override 
+
+    public String makeSound(){
+
+        return this.sound;
+
+    }
+
+    @Override
+    public void behaveFantastically() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'behaveFantastically'");
+    }
+
+    @Override
+    public void work() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'work'");
+    }
+
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/Character.java">
+package VillagePereNoel.Characters;
+
+import VillagePereNoel.buildings.Building;
+
+public abstract class Character {
+
+    public enum Gender { FEMALE, MALE }
+
+    public final static int MIN_STAT = 0 ;
+    public final static int MAX_STAT = 100 ;
+    public final static int INITIAL_MAGIC = 50 ;
+
+
+    private String name;
+    private Gender gender;
+    private int age;
+    private int tirednessStatus;
+    private boolean isResting;
+    private int hungerStatus;
+    private int xmasMagicStatus;
+    private Building position;
+    private String sound ;
+
+    public Character(String name, Gender gender, int age) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Le nom ne peut pas être vide.");
+        }
+        if (gender == null) {
+            throw new IllegalArgumentException("Le genre est obligatoire.");
+        }
+        if (age < 0) {
+            throw new IllegalArgumentException("L'âge ne peut pas être négatif.");
+        }
+
+        this.name = name;
+        this.gender = gender;
+        this.age = age;
+        this.hungerStatus = MAX_STAT;    
+        this.tirednessStatus = MAX_STAT;  
+        this.xmasMagicStatus = INITIAL_MAGIC; 
+        this.isResting = false;
+    }
+
+
+    @Override
+    public String toString() {
+        return "Character [nom=" + name + ", niveau de fatigue=" + tirednessStatus + ", niveau de faim=" + hungerStatus
+                + ", Magie de Noël=" + xmasMagicStatus + ", classe=" + getClass().getSimpleName() + "]";
+    }
+
+    public void moveTo(Building destination) {
+        if (destination == null) {
+            System.out.println("Ce n'est pas une destination valide.");
+            return;
+        }
+        if (destination.welcome(this)) {
+            this.position = destination;
+        } else {
+            System.out.println("Le batiment est plein.");
+        }
+    }
+
+    public boolean eat(Food food) {
+
+        if (!this.isResting() && this.hungerStatus != MAX_STAT) {
+
+            if (food.getNutritionalValue() + this.getHungerStatus()  > MAX_STAT) {
+
+                this.hungerStatus = MAX_STAT ; 
+
+                return true ;
+
+            }
+            else {
+
+                this.hungerStatus += food.getNutritionalValue() ;
+
+                return true ;
+
+            }
+        
+        } else {
+
+            return false ;
+
+        }
+    }
+
+    public void rest() {
+
+        this.isResting = true ;
+
+    }
+
+    public void wakeUp(){
+
+        this.isResting = false ;
+
+    }
+
+    public boolean isWorking(){
+        //TODO
+        return false ;
+    }
+
+    public void changeTiredness(int value) {
+        this.tirednessStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.tirednessStatus + value));
+    }
+
+    public void changeHunger(int value) {
+        this.hungerStatus = Math.max(MIN_STAT, Math.min(MAX_STAT, this.hungerStatus + value));
+    }
+
+    public String makeSound(){
+
+        return this.sound;
+
+    }
+
+    public void increaseMagic(int value){
+
+        if(this.xmasMagicStatus + value > MAX_STAT){
+        
+            this.xmasMagicStatus = MAX_STAT ;
+        }
+        else {
+
+            this.xmasMagicStatus += value ;
+
+        }
+
+    }
+
+
+
+    public void decreaseMagic(int value){
+
+        
+        if(this.xmasMagicStatus - value < MIN_STAT){
+        
+            this.xmasMagicStatus = MIN_STAT ;
+        }
+        else {
+
+            this.xmasMagicStatus -= value ;
+
+        }
+
+    }
+
+    
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public Gender getGender() { return gender; }
+    public void setGender(Gender gender) { this.gender = gender; }
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+    public int getTirednessStatus() { return tirednessStatus; }
+    public void setTirednessStatus(int tirednessStatus) { this.tirednessStatus = tirednessStatus; }
+    public boolean isResting() { return isResting; }
+    public void setResting(boolean isResting) { this.isResting = isResting; }
+    public int getHungerStatus() { return hungerStatus; }
+    public void setHungerStatus(int hungerStatus) { this.hungerStatus = hungerStatus; }
+    public int getXmasMagicStatus() { return xmasMagicStatus; }
+    public void setXmasMagicStatus(int xmasMagicStatus) { this.xmasMagicStatus = xmasMagicStatus; }
+    public Building getPosition() { return position; }
+    public void setPosition(Building position) { this.position = position; }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/CharactersList.java">
+package VillagePereNoel.Characters;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class CharactersList {
+
+    private static CharactersList list;
+    private final ArrayList<Character> value = new ArrayList<>();
+
+    private CharactersList() {}
+
+    public static synchronized CharactersList getInstance() {
+        if (list == null) {
+            list = new CharactersList();
+        }
+        return list;
+    }
+
+    public synchronized void add(Character c) {
+        if (c != null) {
+            value.add(c);
+        }
+    }
+
+    public synchronized boolean remove(Character c) {
+        return value.remove(c);
+    }
+
+    public synchronized List<Character> getValue() {
+        return Collections.unmodifiableList(new ArrayList<>(value));
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/FantasticBeing.java">
+package VillagePereNoel.Characters;
+/**
+ *
+ * Interface des personages qui sont fantastiques
+ *
+ * <p>Donnée aux personnages de type lutin ({@code Elf}), fée de Noël({@code XmasFairy}), lycanthrope({@code Werewolf}), bonhomme de neige vivants ({@code LivingSnowman} et esprit du nord ({@code NorthernSpirit})) .
+ */
+public interface FantasticBeing {
+/**
+ * Permet à un personnage fantastique d'effectuer son comportement propre.
+ *
+ * <p>Un personnage qui effectue son activité propre voit sa magie de Noël augmenter.
+ *
+ * 
+ */
+    public void behaveFantastically() ;
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/Characters/Food.java">
+package VillagePereNoel.Characters;
+
+public enum Food {
+    COOKIE(20),
+    HOT_CHOCOLATE(25),
+    MARSHMALLOW(10),
+    OATMEAL(40),
+    CANDY_CANE(15),
+    CANDY(10);
+
+    private final int nutritionalValue;
+
+    Food(int nutritionalValue) {
+        this.nutritionalValue = nutritionalValue;
+    }
+
+    public int getNutritionalValue() {
+        return nutritionalValue;
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/exceptions/BuildingFullException.java">
+package VillagePereNoel.exceptions;
+/**
+ *
+ * Type d'erreur.
+ *
+ * <p> Est levée si le bâtiment vers lequel on veut se déplacer est plein.
+ */
+public class BuildingFullException extends Exception{
+
+    BuildingFullException(String buildingName){
+
+        super("Le batiment " + buildingName + " est plein");
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/exceptions/BuildingNotCleanableException.java">
+package VillagePereNoel.exceptions;
+
+/**
+ *
+ * Type d'erreur.
+ *
+ * <p> Est levée si le bâtiment que l'on veut nettoyer n'est pas nettoyable pour une quelconque raison.
+ */
+public class BuildingNotCleanableException extends Exception{
+
+    BuildingNotCleanableException(String errorMessage){
+
+        super("Ce bâtiment ne peut pas être nettoyer car " + errorMessage) ;
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/exceptions/ForbiddenCharacterException.java">
+package VillagePereNoel.exceptions;
+
+/**
+ *
+ * Type d'erreur.
+ *
+ * <p> Est levée si le bâtiment vers lequel on veut déplacer un certain personnage n'accepte pas ce type de personnage.
+ */
+
+public class ForbiddenCharacterException extends Exception{
+
+    ForbiddenCharacterException (String characterName){
+
+        super("Le personnage " + characterName + " n'a pas accès à ce bâtiment") ;
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/exceptions/NoActionLeftException.java">
+package VillagePereNoel.exceptions;
+
+
+/**
+ *
+ * Type d'erreur.
+ *
+ * <p> Est levée si le joueur n'a plus d'action possible et que la simulation touche donc à sa fin.
+ */
+
+public class NoActionLeftException extends Exception{
+
+    NoActionLeftException(){
+
+        super("Vous n'avez plus d'action disponibles. La simulation est terminée.");
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/exceptions/VillageExceptions.java">
+package VillagePereNoel.exceptions;
+
+/**
+ *
+ * Type d'erreur.
+ *
+ * <p> Un type d'exception quelconque qui peut être utilisé pour levé d'autres erreurs que celles déjà définies.
+ */
+
+public class VillageExceptions extends Exception {
+
+    VillageExceptions(String errorMessage){
+
+        super (errorMessage) ;
+
+    }
+    
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/utils/MergeSort.java">
+package VillagePereNoel.utils;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Generic top-down merge sort, stable, sorting the list in place. */
+public final class MergeSort {
+
+    private MergeSort() {}
+
+    /** Sorts the list in place according to the comparator. */
+    public static <T> void sort(List<T> list, Comparator<? super T> cmp) {
+        if (list.size() <= 1) {
+            return;
+        }
+        int mid = list.size() / 2;
+        List<T> left = new ArrayList<>(list.subList(0, mid));
+        List<T> right = new ArrayList<>(list.subList(mid, list.size()));
+        sort(left, cmp);
+        sort(right, cmp);
+        merge(list, left, right, cmp);
+    }
+
+    /** Merges two sorted lists into the target list using two indices. */
+    private static <T> void merge(List<T> target, List<T> left, List<T> right, Comparator<? super T> cmp) {
+        List<T> tmp = new ArrayList<>(left.size() + right.size());
+        int i = 0;
+        int j = 0;
+        while (i < left.size() && j < right.size()) {
+            if (cmp.compare(left.get(i), right.get(j)) <= 0) {
+                tmp.add(left.get(i++));
+            } else {
+                tmp.add(right.get(j++));
+            }
+        }
+        while (i < left.size()) tmp.add(left.get(i++));
+        while (j < right.size()) tmp.add(right.get(j++));
+        for (int k = 0; k < tmp.size(); k++) {
+            target.set(k, tmp.get(k));
+        }
+    }
+}
+</file>
+
+<file path="src/main/java/VillagePereNoel/utils/RandomUtils.java">
+package VillagePereNoel.utils;
+
+import java.util.List;
+import java.util.Random;
+import java.util.function.ToDoubleFunction;
+
+/** Random helpers shared by the simulations. */
+public final class RandomUtils {
+
+    private static final Random RANDOM = new Random();
+
+    private RandomUtils() {}
+
+    /** Returns true with probability p (0 to 1). */
+    public static boolean chance(double p) {
+        return RANDOM.nextDouble() < p;
+    }
+
+    /** Returns an integer in [min, max], bounds included. */
+    public static int between(int min, int max) {
+        if (min > max) {
+            throw new IllegalArgumentException("min > max: " + min + " > " + max);
+        }
+        return min + RANDOM.nextInt(max - min + 1);
+    }
+
+    /** Returns a random element of the list. */
+    public static <T> T pick(List<T> list) {
+        if (list == null || list.isEmpty()) {
+            throw new IllegalArgumentException("Cannot pick from an empty list");
+        }
+        return list.get(RANDOM.nextInt(list.size()));
+    }
+
+    /** Returns a random element, chosen with probability proportional to its weight. */
+    public static <T> T weightedPick(List<T> list, ToDoubleFunction<T> weight) {
+        if (list == null || list.isEmpty()) {
+            throw new IllegalArgumentException("Cannot pick from an empty list");
+        }
+        double total = 0;
+        for (T item : list) {
+            total += weight.applyAsDouble(item);
+        }
+        if (total <= 0) {
+            throw new IllegalArgumentException("Total weight must be positive");
+        }
+        double draw = RANDOM.nextDouble() * total;
+        double cumulative = 0;
+        for (T item : list) {
+            cumulative += weight.applyAsDouble(item);
+            if (draw < cumulative) {
+                return item;
+            }
+        }
+        return list.get(list.size() - 1);
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/buildings/AccessRulesTest.java">
+package VillagePereNoel.buildings;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.creatures.Reindeer;
+import VillagePereNoel.Characters.creatures.Werewolf;
+import VillagePereNoel.Characters.humanoids.Child;
+import VillagePereNoel.Characters.humanoids.Elf;
+
+class AccessRulesTest {
+
+    private final Elf maleElf = new Elf("Jingle", Character.Gender.MALE, 120);
+    private final Elf femaleElf = new Elf("Tinsel", Character.Gender.FEMALE, 90);
+    private final Child child = new Child("Lea", Character.Gender.FEMALE, 8);
+    private final Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
+    private final Werewolf wolf = new Werewolf("Fenrir", Character.Gender.MALE, 40);
+
+    @Test
+    void confectioneryAndToyShopOnlyTakeHumanoids() {
+        for (Building b : new Building[] { new Confectionery(), new ToyShop() }) {
+            assertTrue(b.welcome(child));
+            assertFalse(b.welcome(reindeer));
+            assertEquals(1, b.getNbPresentCharacters());
+        }
+    }
+
+    @Test
+    void dormitoryRefusesEveryoneUntilGenderIsSet() {
+        assertFalse(new Dormitory().welcome(maleElf));
+    }
+
+    @Test
+    void dormitoryKeepsToItsGender() {
+        Dormitory dorm = new Dormitory();
+        dorm.setOccupantsGender(Character.Gender.MALE);
+        assertTrue(dorm.welcome(maleElf));
+        assertFalse(dorm.welcome(femaleElf));
+        assertFalse(dorm.welcome(reindeer));
+        assertEquals(1, dorm.getNbPresentCharacters());
+    }
+
+    @Test
+    void enclosureRefusesEveryoneWithoutType() {
+        assertFalse(new Enclosure().welcome(reindeer));
+    }
+
+    @Test
+    void enclosureOnlyTakesItsCreatureType() {
+        Enclosure pen = new Enclosure();
+        pen.setCreatureType(Reindeer.class);
+        assertTrue(pen.welcome(reindeer));
+        assertFalse(pen.welcome(wolf));
+        assertFalse(pen.welcome(maleElf));
+        assertEquals(Reindeer.class, pen.getCreatureType());
+    }
+
+    @Test
+    void enclosureIsClosedByDefault() {
+        assertFalse(new Enclosure().isOpen());
+        assertTrue(new Enclosure(true).isOpen());
+        Enclosure pen = new Enclosure();
+        pen.setOpen(true);
+        assertTrue(pen.isOpen());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/buildings/BuildingTest.java">
+package VillagePereNoel.buildings;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+
+class BuildingTest {
+
+    private MagicSchool school;
+    private Elf elf;
+
+    @BeforeEach
+    void setUp() {
+        school = new MagicSchool();
+        elf = new Elf("Jingle", Character.Gender.MALE, 120);
+    }
+
+    @Test
+    void welcomeAddsCharacter() {
+        assertTrue(school.welcome(elf));
+        assertEquals(1, school.getNbPresentCharacters());
+        assertTrue(school.getPresentCharacters().contains(elf));
+    }
+
+    @Test
+    void welcomeRefusesWhenFull() {
+        school.setWelcomingCapacity(1);
+        assertTrue(school.welcome(elf));
+        assertFalse(school.welcome(new Elf("Tinsel", Character.Gender.FEMALE, 90)));
+        assertEquals(1, school.getNbPresentCharacters());
+    }
+
+    @Test
+    void newBuildingIsClean() {
+        assertEquals(Building.Cleanliness.good, school.getCleanlinessLevel());
+    }
+
+    @Test
+    void cleanFixesEmptyDirtyBuilding() {
+        school.setCleanlinessLevel(Building.Cleanliness.bad);
+        school.clean();
+        assertEquals(Building.Cleanliness.good, school.getCleanlinessLevel());
+    }
+
+    @Test
+    void cleanIsRefusedWhenOccupied() {
+        school.welcome(elf);
+        school.setCleanlinessLevel(Building.Cleanliness.bad);
+        school.clean();
+        assertEquals(Building.Cleanliness.bad, school.getCleanlinessLevel());
+    }
+
+    @Test
+    void cleanLeavesCorrectBuildingAlone() {
+        school.setCleanlinessLevel(Building.Cleanliness.correct);
+        school.clean();
+        assertEquals(Building.Cleanliness.correct, school.getCleanlinessLevel());
+    }
+
+    @Test
+    void schoolGivesMagicAndCostsEnergy() {
+        school.welcome(elf);
+        school.performActivities();
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
+        assertEquals(99, elf.getTirednessStatus());
+    }
+
+    @Test
+    void dormitoryRaisesTirednessInsteadOfLoweringIt() {
+        Dormitory dorm = new Dormitory();
+        dorm.setOccupantsGender(Character.Gender.MALE);
+        elf.setTirednessStatus(50);
+        dorm.welcome(elf);
+        dorm.performActivities();
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
+        assertEquals(51, elf.getTirednessStatus());
+    }
+
+    @Test
+    void everyoneInsideIsAffected() {
+        Elf other = new Elf("Tinsel", Character.Gender.FEMALE, 90);
+        school.welcome(elf);
+        school.welcome(other);
+        school.performActivities();
+        assertEquals(Character.INITIAL_MAGIC + 1, elf.getXmasMagicStatus());
+        assertEquals(Character.INITIAL_MAGIC + 1, other.getXmasMagicStatus());
+    }
+
+    @Test
+    void emptyBuildingDoesNothing() {
+        assertDoesNotThrow(school::performActivities);
+    }
+
+    @Test
+    void activitiesNeverExceedBounds() {
+        elf.setXmasMagicStatus(100);
+        elf.setTirednessStatus(0);
+        school.welcome(elf);
+        school.performActivities();
+        assertEquals(Character.MAX_STAT, elf.getXmasMagicStatus());
+        assertEquals(Character.MIN_STAT, elf.getTirednessStatus());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/buildings/NoGuestBuildingsTest.java">
+package VillagePereNoel.buildings;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+
+class NoGuestBuildingsTest {
+
+    @Test
+    void singletonsReturnTheSameInstance() {
+        assertSame(ClockTower.getInstance(), ClockTower.getInstance());
+        assertSame(SantaClausHouse.getInstance(), SantaClausHouse.getInstance());
+    }
+
+    @Test
+    void nobodyCanEnter() {
+        Elf elf = new Elf("Jingle", Character.Gender.MALE, 120);
+        Building[] closed = { ClockTower.getInstance(), SantaClausHouse.getInstance(), new Warehouse() };
+        for (Building b : closed) {
+            assertFalse(b.welcome(elf));
+            assertEquals(0, b.getNbPresentCharacters());
+        }
+    }
+
+    @Test
+    void warehouseStartsEmptyWithItsCap() {
+        Warehouse w = new Warehouse();
+        assertTrue(w.getStock().isEmpty());
+        assertEquals(50, w.getMaxQuantityPerFood());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/buildings/PlaygroundTest.java">
+package VillagePereNoel.buildings;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class PlaygroundTest {
+
+    @Test
+    void startsOpenWithDefaultCleaningFrequency() {
+        Playground p = new Playground();
+        assertTrue(p.isOpen());
+        assertEquals(2, p.getCleaningFrequency());
+    }
+
+    @Test
+    void settersUpdateState() {
+        Playground p = new Playground();
+        p.setOpen(false);
+        p.setCleaningFrequency(5);
+        assertFalse(p.isOpen());
+        assertEquals(5, p.getCleaningFrequency());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/Characters/CharactersListTest.java">
+package VillagePereNoel.Characters;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.humanoids.Child;
+
+class CharactersListTest {
+
+    private final CharactersList list = CharactersList.getInstance();
+    private Child child;
+
+    @BeforeEach
+    void setUp() {
+        child = new Child("Lea", Character.Gender.FEMALE, 8);
+    }
+
+    @AfterEach
+    void cleanUp() {
+        list.remove(child);
+    }
+
+    @Test
+    void getInstanceAlwaysReturnsTheSameList() {
+        assertSame(CharactersList.getInstance(), CharactersList.getInstance());
+    }
+
+    @Test
+    void addStoresCharacter() {
+        list.add(child);
+        assertTrue(list.getValue().contains(child));
+    }
+
+    @Test
+    void addIgnoresNull() {
+        int before = list.getValue().size();
+        list.add(null);
+        assertEquals(before, list.getValue().size());
+    }
+
+    @Test
+    void removeReportsWhetherItFoundTheCharacter() {
+        list.add(child);
+        assertTrue(list.remove(child));
+        assertFalse(list.remove(child));
+    }
+
+    @Test
+    void getValueIsReadOnly() {
+        assertThrows(UnsupportedOperationException.class, () -> list.getValue().add(child));
+    }
+
+    @Test
+    void getValueIsASnapshot() {
+        List<Character> snapshot = list.getValue();
+        list.add(child);
+        assertFalse(snapshot.contains(child));
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/Characters/CharacterTest.java">
+package VillagePereNoel.Characters;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.Character.Gender;
+import VillagePereNoel.Characters.creatures.Creature;
+import VillagePereNoel.Characters.creatures.LivingSnowman;
+import VillagePereNoel.Characters.creatures.NorthernSpirit;
+import VillagePereNoel.Characters.creatures.Reindeer;
+import VillagePereNoel.Characters.humanoids.Child;
+import VillagePereNoel.Characters.humanoids.Elf;
+import VillagePereNoel.Characters.humanoids.Entertainable;
+import VillagePereNoel.Characters.humanoids.Humanoid;
+import VillagePereNoel.Characters.humanoids.MischiviousElf;
+import VillagePereNoel.Characters.humanoids.PostalElf;
+import VillagePereNoel.Characters.humanoids.Worker;
+import VillagePereNoel.Characters.humanoids.XmasFairy;
+import VillagePereNoel.buildings.Confectionery;
+import VillagePereNoel.buildings.MagicSchool;
+
+class CharacterTest {
+
+    private Child child;
+
+    @BeforeEach
+    void setUp() {
+        child = new Child("Lea", Character.Gender.FEMALE, 8);
+    }
+
+    @Test
+    void toStringUsesClassNameAndName() {
+        assertTrue(child.toString().contains("Lea"));
+        assertTrue(child.toString().contains("Child"));
+    }
+
+    @Test
+    void identitySettersUpdateState() {
+        child.setName("Max");
+        child.setGender(Character.Gender.MALE);
+        child.setAge(9);
+        assertEquals("Max", child.getName());
+        assertEquals(Character.Gender.MALE, child.getGender());
+        assertEquals(9, child.getAge());
+    }
+
+    @Test
+    void statusSettersUpdateState() {
+        child.setTirednessStatus(30);
+        child.setXmasMagicStatus(70);
+        assertEquals(30, child.getTirednessStatus());
+        assertEquals(70, child.getXmasMagicStatus());
+    }
+
+    @Test
+    void eatRaisesHunger() {
+        child.setHungerStatus(50);
+        child.eat(Food.OATMEAL);
+        assertEquals(90, child.getHungerStatus());
+    }
+
+    @Test
+    void eatIsCappedAt100() {
+        child.setHungerStatus(90);
+        child.eat(Food.OATMEAL);
+        assertEquals(100, child.getHungerStatus());
+    }
+
+    @Test
+    void eatWhenFullChangesNothing() {
+        child.eat(Food.COOKIE);
+        assertEquals(100, child.getHungerStatus());
+    }
+
+    @Test
+    void everyFoodFeedsSomething() {
+        for (Food f : Food.values()) {
+            assertTrue(f.getNutritionalValue() > 0, f.name());
+        }
+    }
+
+    @Test
+    void moveToAcceptedBuildingSetsPosition() {
+        MagicSchool school = new MagicSchool();
+        child.moveTo(school);
+        assertSame(school, child.getPosition());
+        assertTrue(school.getPresentCharacters().contains(child));
+    }
+
+    @Test
+    void moveToFullBuildingKeepsPosition() {
+        MagicSchool school = new MagicSchool();
+        school.setWelcomingCapacity(0);
+        child.moveTo(school);
+        assertNull(child.getPosition());
+    }
+
+    @Test
+    void moveToForbiddenBuildingKeepsPosition() {
+        Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
+        reindeer.moveTo(new Confectionery());
+        assertNull(reindeer.getPosition());
+    }
+
+    @Test
+    void humanoidsAndCreaturesStayApart() {
+        Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
+        assertInstanceOf(Humanoid.class, child);
+        assertInstanceOf(Creature.class, reindeer);
+        assertFalse(Humanoid.class.isInstance(reindeer));
+        assertFalse(Creature.class.isInstance(child));
+    }
+
+    @Test
+    void mischievousElfIsAnElfAndAHumanoid() {
+        MischiviousElf imp = new MischiviousElf("Pip", Character.Gender.MALE, 50);
+        assertInstanceOf(Elf.class, imp);
+        assertInstanceOf(Humanoid.class, imp);
+    }
+
+    private Character newCharacter() {
+        return new Reindeer("Rudolph", Gender.MALE, 5);
+    }
+
+    @Test
+    void magicStaysBetween0And100() {
+        Character c = newCharacter();
+        c.increaseMagic(500);
+        assertEquals(100, c.getXmasMagicStatus());
+        c.decreaseMagic(500);
+        assertEquals(0, c.getXmasMagicStatus());
+    }
+
+    @Test
+    void cannotEatWhileResting() {
+        Character c = newCharacter();
+        c.changeHunger(-50);
+        c.rest();
+        assertFalse(c.eat(Food.COOKIE));
+    }
+
+    @Test
+    void eatingRaisesHungerGauge() {
+        Character c = newCharacter();
+        c.changeHunger(-50);
+        assertTrue(c.eat(Food.COOKIE));
+    }
+
+    @Test
+    void invalidConstructorArgumentsAreRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Reindeer(null, Gender.MALE, 5));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Reindeer("X", Gender.MALE, -1));
+    }
+
+        private static List<Character> allCharacters() {
+        return List.of(
+                new Elf("Buddy", Gender.MALE, 120),
+                new MischiviousElf("Pip", Gender.MALE, 80),
+                new PostalElf("Penny", Gender.FEMALE, 60),
+                new XmasFairy("Stella", Gender.FEMALE, 200),
+                new Child("Tom", Gender.MALE, 8),
+                new Reindeer("Rudolph", Gender.MALE, 5),
+                new NorthernSpirit("Aurora", Gender.FEMALE, 300),
+                new LivingSnowman("Frosty", Gender.MALE, 2));
+    }
+
+    @Test
+    void constructorKeepsItsArguments() {
+        Character c = new Elf("Buddy", Gender.MALE, 120);
+        assertEquals("Buddy", c.getName());
+        assertEquals(Gender.MALE, c.getGender());
+        assertEquals(120, c.getAge());
+    }
+
+    @Test
+    void everyCharacterStartsFedAndRested() {
+        for (Character c : allCharacters()) {
+            String who = c.getClass().getSimpleName();
+            assertEquals(100, c.getHungerStatus(), who);
+            assertEquals(100, c.getTirednessStatus(), who);
+            assertTrue(c.getXmasMagicStatus() >= 0 && c.getXmasMagicStatus() <= 100, who);
+            assertFalse(c.isResting(), who);
+        }
+    }
+
+    @Test
+    void everyCharacterHasANonBlankSound() {
+        for (Character c : allCharacters()) {
+            String sound = c.makeSound();
+            assertTrue(sound != null && !sound.isBlank(),
+                    c.getClass().getSimpleName() + " n'a pas de cri");
+        }
+    }
+
+    @Test
+    void toStringMentionsNameAndClass() {
+        for (Character c : allCharacters()) {
+            String text = c.toString();
+            assertTrue(text.contains(c.getName()), text);
+            assertTrue(text.contains(c.getClass().getSimpleName()), text);
+        }
+    }
+
+    @Test
+    void humanoidsAndCreaturesAreClassifiedCorrectly() {
+        assertTrue(Humanoid.class.isInstance(new Elf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new MischiviousElf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new PostalElf("a", Gender.MALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new XmasFairy("a", Gender.FEMALE, 1)));
+        assertTrue(Humanoid.class.isInstance(new Child("a", Gender.MALE, 1)));
+
+        assertTrue(Creature.class.isInstance(new Reindeer("a", Gender.MALE, 1)));
+        assertTrue(Creature.class.isInstance(new NorthernSpirit("a", Gender.MALE, 1)));
+        assertTrue(Creature.class.isInstance(new LivingSnowman("a", Gender.MALE, 1)));
+
+        assertFalse(Creature.class.isInstance(new Elf("a", Gender.MALE, 1)));
+        assertFalse(Humanoid.class.isInstance(new Reindeer("a", Gender.MALE, 1)));
+    }
+
+    @Test
+    void abilitiesMatchTheSubject() {
+        Character elf = new Elf("a", Gender.MALE, 1);
+        assertTrue(Worker.class.isInstance(elf));
+        assertTrue(Entertainable.class.isInstance(elf));
+        assertTrue(FantasticBeing.class.isInstance(elf));
+
+        assertTrue(Worker.class.isInstance(new PostalElf("a", Gender.MALE, 1)));
+
+        Character fairy = new XmasFairy("a", Gender.FEMALE, 1);
+        assertTrue(Worker.class.isInstance(fairy));
+        assertTrue(FantasticBeing.class.isInstance(fairy));
+
+        assertTrue(Entertainable.class.isInstance(new Child("a", Gender.MALE, 1)));
+        assertTrue(FantasticBeing.class.isInstance(new NorthernSpirit("a", Gender.MALE, 1)));
+        assertTrue(FantasticBeing.class.isInstance(new LivingSnowman("a", Gender.MALE, 1)));
+
+        Character reindeer = new Reindeer("a", Gender.MALE, 1);
+        assertFalse(Worker.class.isInstance(reindeer));
+        assertFalse(Entertainable.class.isInstance(reindeer));
+        assertFalse(FantasticBeing.class.isInstance(reindeer));
+    }
+
+    @Test
+    void subclassesRejectInvalidArguments() {
+        assertThrows(IllegalArgumentException.class, () -> new Elf(null, Gender.MALE, 10));
+        assertThrows(IllegalArgumentException.class, () -> new Child("Tom", Gender.MALE, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Reindeer("", Gender.MALE, 5));
+        assertThrows(IllegalArgumentException.class, () -> new XmasFairy("Stella", null, 5));
+    }
+
+    @Test
+    void instancesDoNotShareTheirState() {
+        Character first = new Reindeer("Rudolph", Gender.MALE, 5);
+        Character second = new Reindeer("Comet", Gender.MALE, 6);
+        first.changeHunger(-40);
+        assertNotEquals(first.getHungerStatus(), second.getHungerStatus());
+    }
+
+    @Test
+    void changeHungerAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setHungerStatus(90);
+        c.changeHunger(5);
+        assertEquals(95, c.getHungerStatus());
+    }
+
+    @Test
+    void changeHungerIsClamped() {
+        Character c = newCharacter();
+        c.changeHunger(500);
+        assertEquals(Character.MAX_STAT, c.getHungerStatus());
+        c.changeHunger(-500);
+        assertEquals(Character.MIN_STAT, c.getHungerStatus());
+    }
+
+    @Test
+    void changeTirednessAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setTirednessStatus(90);
+        c.changeTiredness(5);
+        assertEquals(95, c.getTirednessStatus());
+    }
+
+    @Test
+    void changeTirednessIsClamped() {
+        Character c = newCharacter();
+        c.changeTiredness(500);
+        assertEquals(Character.MAX_STAT, c.getTirednessStatus());
+        c.changeTiredness(-500);
+        assertEquals(Character.MIN_STAT, c.getTirednessStatus());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/Characters/ElfTest.java">
+package VillagePereNoel.Characters;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+
+class ElfTest {
+
+    private Elf elve;
+
+    @BeforeEach
+    void setUp() {
+        elve = new Elf("Jingle", Character.Gender.MALE, 120);
+    }
+
+    @Test
+    void constructorInitialisesStatusesTo100() {
+        assertEquals("Jingle", elve.getName());
+        assertEquals(120, elve.getAge());
+        assertEquals(100, elve.getHungerStatus());
+        assertEquals(100, elve.getTirednessStatus());
+        assertEquals(Character.INITIAL_MAGIC, elve.getXmasMagicStatus());
+        assertFalse(elve.isResting());
+    }
+
+    @Test
+    void toStringContainsName() {
+        assertTrue(elve.toString().contains("Jingle"));
+    }
+
+    @Test
+    void settersUpdateState() {
+        elve.setHungerStatus(40);
+        elve.setResting(true);
+        assertEquals(40, elve.getHungerStatus());
+        assertTrue(elve.isResting());
+    }
+
+    @Test
+    void moveToNullDoesNotChangePosition() {
+        elve.moveTo(null);
+        assertNull(elve.getPosition());
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/utils/MergeSortTest.java">
+package VillagePereNoel.utils;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class MergeSortTest {
+
+    @Test
+    void sortsIntegers() {
+        List<Integer> l = new ArrayList<>(List.of(5, 2, 9, 1, 5, 6));
+        MergeSort.sort(l, Comparator.naturalOrder());
+        assertEquals(List.of(1, 2, 5, 5, 6, 9), l);
+    }
+
+    @Test
+    void emptyAndSingleListAreUnchanged() {
+        List<Integer> empty = new ArrayList<>();
+        MergeSort.sort(empty, Comparator.naturalOrder());
+        assertTrue(empty.isEmpty());
+        List<Integer> one = new ArrayList<>(List.of(3));
+        MergeSort.sort(one, Comparator.naturalOrder());
+        assertEquals(List.of(3), one);
+    }
+
+    @Test
+    void isStable() {
+        List<String> l = new ArrayList<>(List.of("bb", "a", "cc", "d"));
+        MergeSort.sort(l, Comparator.comparingInt(String::length));
+        assertEquals(List.of("a", "d", "bb", "cc"), l);
+    }
+}
+</file>
+
+<file path="src/test/java/VillagePereNoel/utils/RandomUtilsTest.java">
+package VillagePereNoel.utils;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class RandomUtilsTest {
+
+    @Test
+    void chanceBounds() {
+        assertFalse(RandomUtils.chance(0));
+        assertTrue(RandomUtils.chance(1.1));
+    }
+
+    @Test
+    void betweenStaysInBounds() {
+        for (int i = 0; i < 200; i++) {
+            int v = RandomUtils.between(3, 5);
+            assertTrue(v >= 3 && v <= 5);
+        }
+        assertEquals(4, RandomUtils.between(4, 4));
+        assertThrows(IllegalArgumentException.class, () -> RandomUtils.between(5, 3));
+    }
+
+    @Test
+    void pickReturnsAnElementAndRejectsEmpty() {
+        List<String> l = List.of("a", "b", "c");
+        assertTrue(l.contains(RandomUtils.pick(l)));
+        assertThrows(IllegalArgumentException.class, () -> RandomUtils.pick(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> RandomUtils.pick(null));
+    }
+
+    @Test
+    void weightedPickIgnoresZeroWeights() {
+        List<String> l = List.of("a", "b");
+        for (int i = 0; i < 50; i++) {
+            assertEquals("b", RandomUtils.weightedPick(l, s -> s.equals("b") ? 1 : 0));
+        }
+        assertThrows(IllegalArgumentException.class, () -> RandomUtils.weightedPick(l, s -> 0));
+        assertThrows(IllegalArgumentException.class, () -> RandomUtils.weightedPick(List.<String>of(), s -> 1));
+    }
+}
+</file>
+
+<file path=".gitignore">
+target/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.log
+.DS_Store
+.m2/
+</file>
+
+<file path=".gitlab-ci.yml">
+image: maven:3.9-eclipse-temurin-25
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --show-version --no-transfer-progress"
+
+cache:
+  key:
+    files: [pom.xml]
+  paths:
+    - .m2/repository/
+
+stages:
+  - build
+  - test
+  - docs
+
+compile:
+  stage: build
+  script:
+    - mvn $MAVEN_CLI_OPTS compile
+
+test:
+  stage: test
+  script:
+    - mvn $MAVEN_CLI_OPTS verify
+    - |
+      awk -F',' 'NR>1 {missed+=$8; covered+=$9} END {printf "Total coverage: %.1f %%\n", 100*covered/(missed+covered)}' target/site/jacoco/jacoco.csv
+  coverage: '/Total coverage: (\d+\.\d+) %/'
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - target/site/jacoco/
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+javadoc:
+  stage: docs
+  script:
+    - mvn $MAVEN_CLI_OPTS javadoc:javadoc
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - target/reports/apidocs/
+</file>
+
+<file path="pom.xml">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>fr.univ.projet</groupId>
+  <artifactId>projet</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <jacoco.version>0.8.14</jacoco.version>
+    <surefire.version>3.5.2</surefire.version>
+    <jacoco.min.coverage>0.0</jacoco.min.coverage>
+    <exec.version>3.5.0</exec.version>
+    <javadoc.version>3.11.2</javadoc.version>
+    <javafx.version>25.0.1</javafx.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec.version}</version>
+        <configuration>
+          <mainClass>VillagePereNoel.simulation.Launcher</mainClass>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>VillagePereNoel.ui.MainApp</mainClass>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>${javadoc.version}</version>
+        <configuration>
+          <doclint>none</doclint>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+          <execution>
+            <id>check</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.min.coverage}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+</file>
+
+<file path="README.md">
+# R304 Projet Simulation
+
+[![CI](https://github.com/JimmyLefebvre/R304-Projet-Simulation/actions/workflows/ci.yml/badge.svg)](https://github.com/JimmyLefebvre/R304-Projet-Simulation/actions/workflows/ci.yml)
+[![pipeline](https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/badges/main/pipeline.svg)](https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/-/pipelines)
+[![coverage](https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/badges/main/coverage.svg)](https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/-/pipelines)
+
+- Javadoc : https://jimmylefebvre.github.io/R304-Projet-Simulation/
+- Pipeline GitLab : https://gitlab.com/JimmyLefebvre/R304-Projet-Simulation/-/pipelines
+
+## Workflow
+- Une issue par tâche, un milestone par livrable.
+- Branches : `type/numéro-slug` (ex. `feature/4-calculator`).
+- Commits : `type(scope): message (#n)`.
+- PR vers `main`, merge. `main` est protégée.
+
+## CI
+GitHub Actions (`mvn verify`, Javadoc) puis miroir vers GitLab, dont le pipeline (`.gitlab-ci.yml`) publie les artefacts JaCoCo.
+
+## Lancer les tests
+`mvn clean verify` ; rapport : `target/site/jacoco/index.html`.
+</file>
+
+</files>

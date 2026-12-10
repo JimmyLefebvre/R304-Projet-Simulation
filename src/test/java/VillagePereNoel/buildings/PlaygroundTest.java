@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Vérifie les valeurs initiales et les réglages de l'aire de jeux.
+ */
 class PlaygroundTest {
 
     @Test

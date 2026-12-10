@@ -1,36 +1,52 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
+import java.util.Objects;
+
 import VillagePereNoel.Characters.Character;
-import VillagePereNoel.Characters.humanoids.Humanoid;
 
+/**
+ * Bâtiment où les personnages non reposés peuvent consommer les aliments disponibles.
+ */
 public class Confectionery extends Building {
-    
-    public Confectionery() {
-        super();
-        this.setName("Confiserie") ;
-        this.setSurface(50) ;
-        this.setWelcomingCapacity(10) ;
-        this.setPresentCharacters(new ArrayList<Character>()) ;
+
+    private final Warehouse supply;
+
+    /**
+     * Crée la confiserie reliée à la réserve fournie.
+     *
+     * @param supply réserve dont les aliments sont distribués
+     * @throws NullPointerException si la réserve est {@code null}
+     */
+    public Confectionery(Warehouse supply) {
+        super("Confiserie", 50, 10);
+        this.supply = Objects.requireNonNull(supply, "supply");
     }
 
-    public boolean isAllowed(Character character) {
-        if (character instanceof Humanoid) {
-            return(true);
-        }
-        return false;
-    }
-
+    /**
+     * Autorise tous les personnages à entrer dans la confiserie.
+     *
+     * @param c personnage à vérifier
+     * @return toujours {@code true}
+     */
     @Override
-    public boolean welcome(Character character) {
-        if (this.isAllowed(character)) {
-            return super.welcome(character) ;
-        }
-        return false;
+    public boolean isAllowed(Character c) {
+        return true;
     }
 
+    /**
+     * Propose un aliment disponible au personnage, sauf s'il est en train de se reposer.
+     *
+     * @param c personnage présent
+     */
     @Override
-    public void performActivities() {
-        applyActivity(1, -1);
+    protected void onPresence(Character c) {
+        if (c.isResting()) {
+            return;
+        }
+        supply.pickAvailableFood().ifPresent(food -> {
+            if (c.eat(food)) {
+                supply.removeFood(food, 1);
+            }
+        });
     }
 }

@@ -1,34 +1,52 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.Elf;
+import VillagePereNoel.Characters.humanoids.Worker;
+import VillagePereNoel.Characters.humanoids.XmasFairy;
 
+/**
+ * Lieu de travail réservé aux lutins et aux fées de Noël, où les ouvriers travaillent.
+ */
 public class Workshop extends Building {
 
+    /**
+     * Crée l'atelier de fabrication.
+     */
     public Workshop() {
-        super();
-        this.setName("Atelier de fabrication");
-        this.setSurface(80);
-        this.setWelcomingCapacity(12);
-        this.setPresentCharacters(new ArrayList<Character>());
+        super("Atelier de fabrication", 80, 12);
     }
 
-    public boolean isAllowed(Character character) {
-        return false;
-    }
-
+    /**
+     * Indique que l'atelier est un lieu de travail.
+     *
+     * @return toujours {@code true}
+     */
     @Override
-    public boolean welcome(Character character) {
-        if (this.isAllowed(character)) {
-            return super.welcome(character) ;
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    /**
+     * N'autorise que les lutins et les fées de Noël.
+     *
+     * @param c personnage à vérifier
+     * @return {@code true} si le personnage est autorisé
+     */
+    @Override
+    public boolean isAllowed(Character c) {
+        return c instanceof Elf || c instanceof XmasFairy;
+    }
+
+    /**
+     * Fait travailler l'occupant s'il est un ouvrier.
+     *
+     * @param c personnage présent
+     */
+    @Override
+    protected void onPresence(Character c) {
+        if (c instanceof Worker worker) {
+            worker.work();
         }
-        return false; 
     }
-
-    @Override
-    public void performActivities() {
-        applyActivity(1, -1);
-    }
-
 }

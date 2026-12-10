@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 
 import VillagePereNoel.Characters.humanoids.Child;
 
+/**
+ * Vérifie l'accès singleton et les opérations de la liste des personnages.
+ */
 class CharactersListTest {
 
     private final CharactersList list = CharactersList.getInstance();
@@ -33,14 +36,14 @@ class CharactersListTest {
     @Test
     void addStoresCharacter() {
         list.add(child);
-        assertTrue(list.getValue().contains(child));
+        assertTrue(list.getAll().contains(child));
     }
 
     @Test
     void addIgnoresNull() {
-        int before = list.getValue().size();
+        int before = list.getAll().size();
         list.add(null);
-        assertEquals(before, list.getValue().size());
+        assertEquals(before, list.getAll().size());
     }
 
     @Test
@@ -52,12 +55,12 @@ class CharactersListTest {
 
     @Test
     void getValueIsReadOnly() {
-        assertThrows(UnsupportedOperationException.class, () -> list.getValue().add(child));
+        assertThrows(UnsupportedOperationException.class, () -> list.getAll().add(child));
     }
 
     @Test
     void getValueIsASnapshot() {
-        List<Character> snapshot = list.getValue();
+        List<Character> snapshot = list.getAll();
         list.add(child);
         assertFalse(snapshot.contains(child));
     }

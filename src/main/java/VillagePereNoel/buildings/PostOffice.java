@@ -1,34 +1,50 @@
 package VillagePereNoel.buildings;
 
-import java.util.ArrayList;
-
 import VillagePereNoel.Characters.Character;
+import VillagePereNoel.Characters.humanoids.PostalElf;
 
-
+/**
+ * Lieu de travail où seuls les lutins postiers peuvent exercer leur métier.
+ */
 public class PostOffice extends Building {
 
+    /**
+     * Crée le bureau de poste.
+     */
     public PostOffice() {
-        super() ;
-        this.setName("Bureau de poste");
-        this.setSurface(70);
-        this.setWelcomingCapacity(6);
-        this.setPresentCharacters(new ArrayList<Character>());
+        super("Bureau de poste", 70, 6);
     }
 
-    public boolean isAllowed(Character character) {
-        return false ;
-    }
-
+    /**
+     * Indique que le bureau de poste est un lieu de travail.
+     *
+     * @return toujours {@code true}
+     */
     @Override
-    public boolean welcome(Character character) {
-        if (this.isAllowed(character)) {
-            return super.welcome(character) ;
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    /**
+     * N'autorise que les lutins postiers.
+     *
+     * @param c personnage à vérifier
+     * @return {@code true} si le personnage est un lutin postier
+     */
+    @Override
+    public boolean isAllowed(Character c) {
+        return c instanceof PostalElf;
+    }
+
+    /**
+     * Fait travailler tout occupant lutin postier.
+     *
+     * @param c personnage présent
+     */
+    @Override
+    protected void onPresence(Character c) {
+        if (c instanceof PostalElf postalElf) {
+            postalElf.work();
         }
-        return false;
-    }
-
-    @Override
-    public void performActivities() {
-        applyActivity(1, -1);
     }
 }

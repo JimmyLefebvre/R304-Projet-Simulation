@@ -2,6 +2,8 @@ package VillagePereNoel.exceptions;
 
 
 /**
+ * Signale que le Père Noël a épuisé ses actions disponibles pour l'intervalle courant.
+ *
  *
  * Type d'erreur.
  *
@@ -10,7 +12,10 @@ package VillagePereNoel.exceptions;
 
 public class NoActionLeftException extends Exception{
 
-    NoActionLeftException(){
+    /**
+     * Crée l'exception indiquant qu'aucune action ne peut plus être effectuée.
+     */
+    public NoActionLeftException(){
 
         super("Vous n'avez plus d'action disponibles. La simulation est terminée.");
 

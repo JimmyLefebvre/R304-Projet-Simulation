@@ -7,6 +7,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import VillagePereNoel.exceptions.BuildingFullException;
+import VillagePereNoel.exceptions.ForbiddenCharacterException;
 import VillagePereNoel.Characters.Character.Gender;
 import VillagePereNoel.Characters.creatures.Creature;
 import VillagePereNoel.Characters.creatures.LivingSnowman;
@@ -20,9 +22,14 @@ import VillagePereNoel.Characters.humanoids.MischiviousElf;
 import VillagePereNoel.Characters.humanoids.PostalElf;
 import VillagePereNoel.Characters.humanoids.Worker;
 import VillagePereNoel.Characters.humanoids.XmasFairy;
-import VillagePereNoel.buildings.Confectionery;
-import VillagePereNoel.buildings.MagicSchool;
+import VillagePereNoel.buildings.Playground;
+import VillagePereNoel.buildings.ToyShop;
+import VillagePereNoel.exceptions.BuildingFullException;
+import VillagePereNoel.exceptions.ForbiddenCharacterException;
 
+/**
+ * Vérifie les états, déplacements, besoins et types des personnages.
+ */
 class CharacterTest {
 
     private Child child;
@@ -84,26 +91,45 @@ class CharacterTest {
     }
 
     @Test
-    void moveToAcceptedBuildingSetsPosition() {
-        MagicSchool school = new MagicSchool();
-        child.moveTo(school);
-        assertSame(school, child.getPosition());
-        assertTrue(school.getPresentCharacters().contains(child));
+    void moveToAcceptedBuildingSetsPosition() throws Exception {
+        Playground playground = new Playground();
+        child.moveTo(playground);
+        assertSame(playground, child.getPosition());
+        assertTrue(playground.getPresentCharacters().contains(child));
     }
 
     @Test
     void moveToFullBuildingKeepsPosition() {
-        MagicSchool school = new MagicSchool();
-        school.setWelcomingCapacity(0);
-        child.moveTo(school);
+        Playground playground = new Playground();
+        playground.setWelcomingCapacity(0);
+        assertThrows(BuildingFullException.class, () -> child.moveTo(playground));
         assertNull(child.getPosition());
     }
 
     @Test
     void moveToForbiddenBuildingKeepsPosition() {
         Reindeer reindeer = new Reindeer("Rudolph", Character.Gender.MALE, 10);
-        reindeer.moveTo(new Confectionery());
+        assertThrows(ForbiddenCharacterException.class, () -> reindeer.moveTo(new ToyShop()));
         assertNull(reindeer.getPosition());
+    }
+
+    @Test
+    void moveToLeavesThePreviousBuilding() throws Exception {
+        Playground playground = new Playground();
+        ToyShop shop = new ToyShop();
+        child.moveTo(playground);
+        child.moveTo(shop);
+        assertEquals(0, playground.getNbPresentCharacters());
+        assertEquals(1, shop.getNbPresentCharacters());
+        assertSame(shop, child.getPosition());
+    }
+
+    @Test
+    void moveToSameBuildingDoesNotDuplicate() throws Exception {
+        Playground playground = new Playground();
+        child.moveTo(playground);
+        child.moveTo(playground);
+        assertEquals(1, playground.getNbPresentCharacters());
     }
 
     @Test
@@ -260,5 +286,39 @@ class CharacterTest {
         Character second = new Reindeer("Comet", Gender.MALE, 6);
         first.changeHunger(-40);
         assertNotEquals(first.getHungerStatus(), second.getHungerStatus());
+    }
+
+    @Test
+    void changeHungerAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setHungerStatus(90);
+        c.changeHunger(5);
+        assertEquals(95, c.getHungerStatus());
+    }
+
+    @Test
+    void changeHungerIsClamped() {
+        Character c = newCharacter();
+        c.changeHunger(500);
+        assertEquals(Character.MAX_STAT, c.getHungerStatus());
+        c.changeHunger(-500);
+        assertEquals(Character.MIN_STAT, c.getHungerStatus());
+    }
+
+    @Test
+    void changeTirednessAddsWithinBounds() {
+        Character c = newCharacter();
+        c.setTirednessStatus(90);
+        c.changeTiredness(5);
+        assertEquals(95, c.getTirednessStatus());
+    }
+
+    @Test
+    void changeTirednessIsClamped() {
+        Character c = newCharacter();
+        c.changeTiredness(500);
+        assertEquals(Character.MAX_STAT, c.getTirednessStatus());
+        c.changeTiredness(-500);
+        assertEquals(Character.MIN_STAT, c.getTirednessStatus());
     }
 }
