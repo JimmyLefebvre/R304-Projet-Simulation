@@ -66,7 +66,7 @@ src/test/java/    tests JUnit 5 (même arborescence)
 - Pull Request vers `main`, qui est protégée.
  
 ## Documents du rendu
- 
-- Spécification fonctionnelle technique (étude de conception et clôture du travail)
-- Manuel d'utilisation
+
+- `MANUEL.MD` : Manuel d'utilisation
 - `SOURCES.md` : sources utilisées et historique des prompts IA (`promptsIA.md`)
+- `PLANNING.md`: Planning des tâches de Jimmy & Lena.
