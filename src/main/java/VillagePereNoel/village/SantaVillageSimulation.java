@@ -97,12 +97,12 @@ public class SantaVillageSimulation implements Simulation {
      *
      * @return {@link Outcome#WON}, {@link Outcome#LOST}, ou {@code null} si la partie continue
      */
-    Outcome evaluate(SantaVillage village) {
+    public Outcome evaluate(SantaVillage village) {
         int population = CharactersList.getInstance().size();
         if (population == 0) {
             return Outcome.LOST;
         }
-        int average = village.getTotalMagic() / population;
+        int average = getAverageMagic(village);
         if (average >= WIN_AVERAGE_MAGIC) {
             return Outcome.WON;
         }
@@ -112,8 +112,14 @@ public class SantaVillageSimulation implements Simulation {
         return null;
     }
 
+    public int getAverageMagic(SantaVillage village) {
+        int population = CharactersList.getInstance().size();
+        return population == 0 ? 0 : village.getTotalMagic() / population;
+    }
+
     /** Fait passer un tour au village : événements aléatoires, puis activité des bâtiments. */
-    private void runTurn(SantaVillage village) {
+    public void runTurn(SantaVillage village) {
+        village.getSantaClaus().resetActions();
         for (int i = 0; i < EVENTS_PER_TURN; i++) {
             village.applyRandomEvent();
         }

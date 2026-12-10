@@ -122,6 +122,11 @@ public class SantaVillage {
         return false;
     }
 
+    public int getCharacterCount() {
+
+        return CharactersList.getInstance().size();
+    }
+
     public void displayCharacterCount() {
 
         System.out.println("Le nombre de personnages dans le village : "

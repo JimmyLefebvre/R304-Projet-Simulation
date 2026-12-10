@@ -1,0 +1,87 @@
+.root-pane {
+    -fx-background-color: #0f1b33;
+    -fx-padding: 16 20 16 20;
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+}
+
+.label {
+    -fx-text-fill: #eef3fb;
+}
+
+.title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f4c95d;
+}
+
+.section {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9fc3ff;
+    -fx-padding: 10 0 0 0;
+}
+
+.status {
+    -fx-background-color: #1b2d52;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+    -fx-font-weight: bold;
+}
+
+.info {
+    -fx-background-color: #16264a;
+    -fx-background-radius: 8;
+    -fx-border-color: #2f4a80;
+    -fx-border-radius: 8;
+    -fx-padding: 12 14 12 14;
+    -fx-font-family: "Monospaced";
+    -fx-font-size: 13px;
+    -fx-pref-height: 150;
+    -fx-alignment: top-left;
+}
+
+.message {
+    -fx-text-fill: #ffd9a0;
+    -fx-font-style: italic;
+    -fx-min-height: 20;
+}
+
+.button {
+    -fx-background-color: #2a4a8a;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 6;
+    -fx-padding: 6 16 6 16;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #3a61b3;
+}
+
+.button:pressed {
+    -fx-background-color: #1f3a70;
+}
+
+.restart {
+    -fx-background-color: #c0392b;
+    -fx-font-weight: bold;
+}
+
+.restart:hover {
+    -fx-background-color: #e04a39;
+}
+
+.combo-box {
+    -fx-background-color: #eef3fb;
+    -fx-background-radius: 6;
+}
+
+.scroll-pane {
+    -fx-background-color: #0f1b33;
+    -fx-background: #0f1b33;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: #0f1b33;
+}
