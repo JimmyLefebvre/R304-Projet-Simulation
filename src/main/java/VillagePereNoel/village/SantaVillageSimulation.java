@@ -24,7 +24,7 @@ public class SantaVillageSimulation implements Simulation {
     public enum Outcome { WON, LOST, QUIT }
 
     /** Magie moyenne par personnage à partir de laquelle la partie est gagnée. */
-    public static final int WIN_AVERAGE_MAGIC = 78;
+    public static final int WIN_AVERAGE_MAGIC = 76;
     /** Magie moyenne par personnage à partir de laquelle la partie est perdue. */
     public static final int LOSE_AVERAGE_MAGIC = 25;
     /** Nombre de tours avant la veille de Noël. */

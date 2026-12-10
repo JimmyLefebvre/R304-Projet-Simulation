@@ -48,6 +48,7 @@ public class SantaVillage {
     private int maxCapacity;
     private int currentCapacity = 0;
     private List<Building> buildings;
+    private final DeadlyEncounters deadlyEncounters = new DeadlyEncounters();
 
     /**
      * Crée un village vide.
@@ -227,10 +228,17 @@ public class SantaVillage {
         RandomUtils.pick(warehouses).addFood(pickedFood, 1);
     }
 
+    /** Fait du bruit au hasard ; seuls les derniers personnages entendus restent bruyants. */
     private void triggerRandomSound() {
+
+        for (Character c : CharactersList.getInstance().getAll()) {
+
+            c.setNoisy(false);
+        }
 
         for (Character c : pickRandomCharacters()) {
 
+            c.setNoisy(true);
             System.out.println(c.getName() + " : " + c.makeSound());
         }
     }
@@ -248,10 +256,17 @@ public class SantaVillage {
         RandomUtils.pick(pranksters).PlayPrank();
     }
 
+    /** Tente une rencontre funèbre et l'annonce si un humanoïde a été dévoré. */
+    private void triggerDeadlyEncounter() {
+
+        deadlyEncounters.trigger(buildings)
+                .ifPresent(encounter -> System.out.println(encounter.describe()));
+    }
+
     /** Déclenche un événement aléatoire (ou aucun) dans le village. */
     public void applyRandomEvent() {
 
-        int number = RandomUtils.between(0, 6);
+        int number = RandomUtils.between(0, 7);
 
         switch (number) {
 
@@ -277,6 +292,10 @@ public class SantaVillage {
 
             case 5:
                 this.triggerPranks();
+                return;
+
+            case 6:
+                this.triggerDeadlyEncounter();
                 return;
 
             default:
