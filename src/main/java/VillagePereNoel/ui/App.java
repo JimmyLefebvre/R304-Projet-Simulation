@@ -1,4 +1,4 @@
-package VillagePereNoel;
+package VillagePereNoel.ui;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -8,7 +8,9 @@ import javafx.stage.Stage;
 public class App extends Application {
     @Override
     public void start(Stage stage) {
-        stage.setScene(new Scene(new Label("Village du Père Noël"), 300, 200));
+        Label l = new Label("Village du Père Noël");
+        Scene s = new Scene(l, 300, 200);
+        stage.setScene(s);
         stage.show();
     }
 
