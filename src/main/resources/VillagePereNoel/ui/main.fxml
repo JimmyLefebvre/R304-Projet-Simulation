@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
 
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
+      fx:controller="VillagePereNoel.ui.MainController"
       alignment="CENTER" spacing="10"
-      prefWidth="400" prefHeight="300">
+      prefWidth="900" prefHeight="800">
+
     <Label text="Village du Père Noël"/>
+    <Label fx:id="buildingInfo"/>
+    <Label text="Administration"/>
+    <Button text="Tour de l'horloge" onAction="#showClockTower"/>
+    <Button text="Maison du Père Noël" onAction="#showSantaHouse"/>
+    <Label text="Reste du village"/>
+    <Button text="Précédent" onAction="#showPrevious"/>
+    <Button text="Suivant" onAction="#showNext"/>
 </VBox>

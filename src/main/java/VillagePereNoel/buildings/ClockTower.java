@@ -38,6 +38,16 @@ public class ClockTower extends Building {
         return false ;
     }
 
+    @Override
+    public String toString() {
+        return "Batiment [name=" + getName() + ", surface=" + getSurface()
+                + ", welcomingCapacity=" + getWelcomingCapacity()
+                + ", cleanlinessLevel=" + getCleanlinessLevel()
+                + ", nbPresentCharacters=" + getNbPresentCharacters()
+                + ", presentCharacters=" + getPresentCharacters()
+                + ", totalChristmasMagic=" + getTotalChristmasMagic() + "]" ;
+}
+
 
     public int calculateTotalChristmasMagic(ArrayList<Building> batiments) {
         return totalChristmasMagic ;
