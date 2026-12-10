@@ -1,13 +1,13 @@
 package VillagePereNoel.simulation;
 
-// TODO(simulation)
-// import VillagePereNoel.village.SantaVillageSimulation;
+import VillagePereNoel.village.SantaVillageSimulation;
 
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+
 
 /**
  * Lanceur du menu des simulations.
@@ -33,8 +33,8 @@ public class Launcher {
      */
     public static List<Simulation> buildSimulations() {
         List<Simulation> simulation = new ArrayList<>();
-        // TODO(simulation)
-        // simulation.add(new SantaVillageSimulation());
+     
+            simulation.add(new SantaVillageSimulation());
         return simulation;
     }
 
@@ -83,3 +83,4 @@ public class Launcher {
         }
     }
 }
+

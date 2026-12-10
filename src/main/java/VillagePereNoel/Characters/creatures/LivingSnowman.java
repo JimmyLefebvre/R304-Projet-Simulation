@@ -41,14 +41,13 @@ public final class LivingSnowman extends Character implements Creature, Fantasti
     @Override
     public void behaveFantastically() {
 
-        if ((this.getPosition().getClass() == MagicSchool.class || this.getPosition().getClass() == Playground.class) && this.getTirednessStatus() >= 10) {
+        if (!(isIn(MagicSchool.class) || isIn(Playground.class))) {
+            throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
+        }
+        if (getTirednessStatus() >= 10) {
             
            this.gainMagicFromActivity();
            this.changeTiredness(-10); 
-
-        } else {
-
-            throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
 
         }
     } 

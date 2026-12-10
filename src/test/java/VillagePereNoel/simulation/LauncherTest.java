@@ -16,9 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LauncherTest {
 
-    @Test
-    void buildSimulationsIsEmptyUntilTheVillageSimulationIsImplemented() {
-        assertTrue(Launcher.buildSimulations().isEmpty());
+   @Test
+    void buildSimulationsProposesTheSantaVillage() {
+    List<Simulation> simulations = Launcher.buildSimulations();
+
+    assertEquals(1, simulations.size());
+    assertEquals("Village du Père Noël", simulations.get(0).getName());
     }
 
     @Test

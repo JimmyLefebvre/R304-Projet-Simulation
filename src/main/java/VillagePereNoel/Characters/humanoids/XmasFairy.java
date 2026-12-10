@@ -40,16 +40,12 @@ public final class XmasFairy extends Character implements Humanoid, Worker, Fant
      */
     @Override
     public void behaveFantastically() {
-
-        if ((isIn(MagicSchool.class) || isIn(Playground.class)) && getTirednessStatus() >= 10) {
-            
-           this.gainMagicFromActivity();
-           this.changeTiredness(-10); 
-
-        } else {
-
+        if (!(this.isIn(MagicSchool.class) || this.isIn(Playground.class))) {
             throw new IllegalStateException("Le bâtiment doit être une école de magie ou une aire de jeu.");
-
+        }
+        if (this.getTirednessStatus() >= 10) {
+            this.gainMagicFromActivity();
+            this.changeTiredness(-10);
         }
     }
 
